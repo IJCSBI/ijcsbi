@@ -1447,8 +1447,8 @@
       <form id="register-form" style="display:none;" onsubmit="handleRegister(event)">
         <div class="form-group"><label data-i18n="compName">الاسم الشخصي الكامل *</label><input type="text" id="reg-name" class="form-control" required /></div>
         <div class="form-grid">
-          <div class="form-group"><label data-i18n="authDegree">اللقب العلمي *</label><select id="reg-degree" class="form-control"><option>أستاذ دكتور</option><option>أستاذ مساعد</option><option>مدرس</option><option>باحث دكتوراه / ماجستير</option></select></div>
-          <div class="form-group"><label data-i18n="authRole">نوع العضوية *</label><select id="reg-role" class="form-control"><option>باحث مؤلف</option><option>محكم علمي</option><option>باحث ومحكم</option></select></div>
+          <div class="form-group"><label data-i18n="authDegree">اللقب العلمي *</label><select id="reg-degree" class="form-control"><option value="أستاذ دكتور" data-ar="أستاذ دكتور" data-en="Professor">أستاذ دكتور</option><option value="أستاذ مساعد" data-ar="أستاذ مساعد" data-en="Associate Professor">أستاذ مساعد</option><option value="مدرس" data-ar="مدرس" data-en="Lecturer">مدرس</option><option value="باحث دكتوراه / ماجستير" data-ar="باحث دكتوراه / ماجستير" data-en="PhD / Master Researcher">باحث دكتوراه / ماجستير</option></select></div>
+          <div class="form-group"><label data-i18n="authRole">نوع العضوية *</label><select id="reg-role" class="form-control"><option value="باحث مؤلف" data-ar="باحث مؤلف" data-en="Author Researcher">باحث مؤلف</option><option value="محكم علمي" data-ar="محكم علمي" data-en="Peer Reviewer">محكم علمي</option><option value="باحث ومحكم" data-ar="باحث ومحكم" data-en="Author & Reviewer">باحث ومحكم</option></select></div>
         </div>
         <div class="form-grid">
           <div class="form-group"><label data-i18n="authSpec">التخصص الدقيق *</label><input type="text" id="reg-specialty" class="form-control" required /></div>
@@ -2754,6 +2754,9 @@ Authors are notified of the peer-review decision within a maximum period of thre
       document.title = titleEnFull;
     }
 
+    document.querySelectorAll("option[data-ar][data-en]").forEach(opt => {
+      opt.textContent = isAr ? opt.getAttribute("data-ar") : opt.getAttribute("data-en");
+    });
     const marqueeEl = document.getElementById("disp-ticker-text");
     if (marqueeEl) marqueeEl.setAttribute("direction", isAr ? "right" : "left");
 
@@ -3711,7 +3714,27 @@ Authors are notified of the peer-review decision within a maximum period of thre
   // =========================================================================
   // 8. AUTHENTICATION & MODALS
   // =========================================================================
-  function openAuthModal(tab) { switchAuthTab(tab); document.getElementById("auth-modal").classList.add("open"); }
+    function closeAuthModalNow() {
+    const m = document.getElementById("auth-modal");
+    if (m) {
+      m.classList.remove("open");
+      m.style.setProperty("display", "none", "important");
+    }
+    const lf = document.getElementById("login-form");
+    const rf = document.getElementById("register-form");
+    if (lf) lf.reset();
+    if (rf) rf.reset();
+  }
+  function openAuthModal(tab) {
+    applyLanguage();
+    switchAuthTab(tab);
+    const m = document.getElementById("auth-modal");
+    if (m) {
+      m.style.removeProperty("display");
+      m.classList.add("open");
+      m.style.setProperty("display", "flex", "important");
+    }
+  }
   function switchAuthTab(tab) {
     document.getElementById("login-form").style.display = tab === "login" ? "block" : "none";
     document.getElementById("register-form").style.display = tab === "register" ? "block" : "none";
@@ -3753,9 +3776,11 @@ Authors are notified of the peer-review decision within a maximum period of thre
     saveDB("users");
     currentUser = { name: u.name, email: u.email, role: u.role };
     localStorage.setItem("ijcsbi_user", JSON.stringify(currentUser));
-    closeModal("auth-modal");
+    closeAuthModalNow();
     updateAuthBar();
-    alert(isAr ? `تم إنشاء حسابك وحفظ بياناتك بنجاح (${u.name})!` : `Account created successfully (${u.name})!`);
+    setTimeout(() => {
+      alert(isAr ? `تم إنشاء حسابك وتسجيل دخولك بنجاح (${u.name})!` : `Your account has been created and you are now signed in (${u.name})!`);
+    }, 80);
   }
 
   async function handleLogin(e) {
@@ -3771,6 +3796,7 @@ Authors are notified of the peer-review decision within a maximum period of thre
         localStorage.setItem("ijcsbi_user", JSON.stringify(currentUser));
         closeModal("auth-modal");
         updateAuthBar();
+        alert(isAr ? `تم تسجيل الدخول بنجاح! مرحباً، ${fullName}` : `Signed in successfully! Welcome, ${fullName}`);
         return;
       } catch (err) {
         const localFound = DB.users.find(u => u.email === em && u.pass === ps);
@@ -3787,6 +3813,7 @@ Authors are notified of the peer-review decision within a maximum period of thre
     localStorage.setItem("ijcsbi_user", JSON.stringify(currentUser));
     closeModal("auth-modal");
     updateAuthBar();
+    alert(isAr ? `تم تسجيل الدخول بنجاح! مرحباً، ${currentUser.name || em}` : `Signed in successfully! Welcome, ${currentUser.name || em}`);
   }
 
   async function logoutUser() {
@@ -3811,7 +3838,30 @@ Authors are notified of the peer-review decision within a maximum period of thre
     }
   }
   function showInfoModal(html) { document.getElementById("info-modal-body").innerHTML = html; document.getElementById("info-modal").classList.add("open"); }
-  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove("open");
+    el.style.display = "none";
+    if (id === "auth-modal") {
+      closeAuthModalNow();
+    }
+  }
+  document.addEventListener("click", e => {
+    if (e.target && e.target.classList && e.target.classList.contains("modal-backdrop")) {
+      closeModal(e.target.id);
+    }
+  });
+  window.addEventListener("DOMContentLoaded", () => {
+    const regForm = document.getElementById("register-form");
+    if (regForm) {
+      regForm.addEventListener("submit", async function(ev) {
+        if (!ev.defaultPrevented) {
+          await handleRegister(ev);
+        }
+      }, true);
+    }
+  });
 
   // =========================================================================
   // 9. SECRET ADMIN DASHBOARD (Ctrl + Shift + M ONLY)
