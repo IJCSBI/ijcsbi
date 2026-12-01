@@ -1231,7 +1231,7 @@
                 <input type="file" id="sub-file-upload" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="form-control" style="flex:1; min-width:220px;" onchange="handleGenericFileUpload(event, 'sub-file-link', 'sub-upload-status')" />
               </div>
               <div id="sub-upload-status" class="upload-status-msg"></div>
-              <input type="url" id="sub-file-link" class="form-control" dir="ltr" placeholder="https://drive.google.com/... (أو يُملأ تلقائياً بعد الرفع)" />
+              <input type="text" id="sub-file-link" class="form-control" dir="ltr" placeholder="https://drive.google.com/... (أو يُملأ تلقائياً بعد الرفع)" />
               <small id="disp-upload-hint" style="color:var(--muted); display:block; margin-top:4px;">يدعم ملفات Word (.doc, .docx) وPDF، ويمكنك أيضاً لصق رابط Google Drive أو إرسال الملف عبر البريد الإلكتروني.</small>
             </div>
             <div class="form-group"><label data-i18n="lblReviewers">ترشيح 3 أساتذة للتحكيم (الاسم، الجامعة، البريد الإلكتروني) *</label><textarea id="sub-reviewers" class="form-control" rows="3" required></textarea></div>
@@ -1444,6 +1444,7 @@
         <div class="form-group"><label data-i18n="authPass">كلمة المرور *</label><input type="password" id="login-pass" class="form-control" required /></div>
         <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="authLoginSubmit">دخول</button>
       </form>
+<div id="register-closed-banner" style="display:none; background:#fff5f5; border:1px solid #feb2b2; color:#9b1c1c; padding:12px; border-radius:8px; margin-bottom:12px; font-weight:700; font-size:0.9rem;"></div>
       <form id="register-form" style="display:none;" onsubmit="handleRegister(event)">
         <div class="form-group"><label data-i18n="compName">الاسم الشخصي الكامل *</label><input type="text" id="reg-name" class="form-control" required /></div>
         <div class="form-grid">
@@ -1498,7 +1499,9 @@
         </div>
         <div class="form-group" style="background:#f8fafc; border:1px solid var(--border); padding:12px; border-radius:8px;">
           <label data-i18n="joinCvLbl">السيرة الذاتية (CV) — رفع ملف PDF أو لصق رابط (Google Drive / OneDrive)</label>
-          <input type="file" accept=".pdf,.doc,.docx" class="form-control" style="margin-bottom:8px;" onchange="handlePdfFileUpload(event, 'join-cv-url')" />
+          <input type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="form-control" style="margin-bottom:6px;" onchange="handleGenericFileUpload(event, 'join-cv-url', 'join-cv-upload-status')" />
+<div id="join-cv-upload-status" class="upload-status-msg"></div>
+<input type="text" id="join-cv-url" class="form-control" dir="ltr" placeholder="https://drive.google.com/... (أو يُملأ تلقائياً بعد الرفع)" />
           <input type="url" id="join-cv-url" class="form-control" dir="ltr" placeholder="https://drive.google.com/..." />
         </div>
         <div class="form-group"><label data-i18n="joinNotesLbl">ملاحظات أو مجالات التحكيم المفضلة (اختياري)</label><textarea id="join-notes" class="form-control" rows="2"></textarea></div>
@@ -1596,6 +1599,19 @@
           </div>
           <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:14px;">
             <h4 style="color:var(--primary); margin-bottom:8px; font-size:0.95rem;"><i class="fa-solid fa-cloud-arrow-up" style="color:var(--secondary)"></i> إعدادات الرفع المباشر المجاني لملفات PDF (اختياري - بدون بطاقة بنكية)</h4>
+<div class="admin-subbox">
+            <h4><i class="fa-solid fa-user-lock" style="color:var(--secondary)"></i> إعدادات تسجيل الدخول وإنشاء الحسابات</h4>
+            <div class="form-grid">
+              <div class="form-group"><label>إظهار أزرار الدخول والتسجيل بالشريط العلوي</label><select id="adm-show-auth-bar" class="form-control"><option value="yes">إظهار</option><option value="no">إخفاء</option></select></div>
+              <div class="form-group"><label>حالة إنشاء الحسابات الجديدة</label><select id="adm-allow-register" class="form-control"><option value="yes">مفتوح</option><option value="no">مغلق مؤقتاً</option></select></div>
+              <div class="form-group"><label>نص زر تسجيل الدخول (عربي)</label><input id="adm-auth-login-ar" class="form-control" placeholder="تسجيل الدخول" /></div>
+              <div class="form-group"><label>Login Button Text (English)</label><input id="adm-auth-login-en" class="form-control" dir="ltr" placeholder="Login" /></div>
+              <div class="form-group"><label>نص زر إنشاء الحساب (عربي)</label><input id="adm-auth-reg-ar" class="form-control" placeholder="إنشاء الحساب" /></div>
+              <div class="form-group"><label>Register Button Text (English)</label><input id="adm-auth-reg-en" class="form-control" dir="ltr" placeholder="Create Account" /></div>
+              <div class="form-group"><label>رسالة إغلاق التسجيل (عربي)</label><input id="adm-reg-closed-ar" class="form-control" placeholder="إنشاء الحسابات الجديدة مغلق مؤقتاً من قبل إدارة المجلة." /></div>
+              <div class="form-group"><label>Registration Closed Message (English)</label><input id="adm-reg-closed-en" class="form-control" dir="ltr" placeholder="New account registration is temporarily closed." /></div>
+            </div>
+          </div>
             <div class="form-grid">
               <div class="form-group" style="margin-bottom:0;"><label>Supabase Project URL</label><input id="adm-sb-url" class="form-control" dir="ltr" placeholder="https://xxxx.supabase.co" /></div>
               <div class="form-group" style="margin-bottom:0;"><label>Supabase Anon Key</label><input id="adm-sb-key" class="form-control" dir="ltr" placeholder="eyJhbGciOi..." /></div>
@@ -1741,13 +1757,13 @@
             <div class="form-grid">
               <div class="form-group"><label>عنوان قالب البحث (عربي / إنجليزي)</label><input id="adm-tpl1-t-ar" class="form-control" style="margin-bottom:4px;" /><input id="adm-tpl1-t-en" class="form-control" dir="ltr" /></div>
               <div class="form-group"><label>وصف قالب البحث (عربي / إنجليزي)</label><input id="adm-tpl1-d-ar" class="form-control" style="margin-bottom:4px;" /><input id="adm-tpl1-d-en" class="form-control" dir="ltr" /></div>
-              <div class="form-group"><label>رابط أو رفع قالب البحث</label><input type="file" accept=".pdf,.doc,.docx" class="form-control" style="margin-bottom:4px;" onchange="handleGenericFileUpload(event, 'adm-tpl-paper')" /><input id="adm-tpl-paper" class="form-control" dir="ltr" /></div>
+              <div class="form-group"><label>رابط أو رفع قالب البحث</label><input type="file" accept=".pdf,.doc,.docx" class="form-control" style="margin-bottom:4px;" onchange="handleGenericFileUpload(event, 'adm-tpl-paper', 'adm-tpl-paper-status')" /><div id="adm-tpl-paper-status" class="upload-status-msg"></div><input id="adm-tpl-paper" class="form-control" dir="ltr" /></div>
               <div class="form-group"><label>عنوان إقرار الأصالة (عربي / إنجليزي)</label><input id="adm-tpl2-t-ar" class="form-control" style="margin-bottom:4px;" /><input id="adm-tpl2-t-en" class="form-control" dir="ltr" /></div>
               <div class="form-group"><label>وصف إقرار الأصالة (عربي / إنجليزي)</label><input id="adm-tpl2-d-ar" class="form-control" style="margin-bottom:4px;" /><input id="adm-tpl2-d-en" class="form-control" dir="ltr" /></div>
-              <div class="form-group"><label>رابط أو رفع إقرار الأصالة</label><input type="file" accept=".pdf,.doc,.docx" class="form-control" style="margin-bottom:4px;" onchange="handleGenericFileUpload(event, 'adm-tpl-pledge')" /><input id="adm-tpl-pledge" class="form-control" dir="ltr" /></div>
+              <div class="form-group"><label>رابط أو رفع إقرار الأصالة</label><input type="file" accept=".pdf,.doc,.docx" class="form-control" style="margin-bottom:4px;" onchange="handleGenericFileUpload(event, 'adm-tpl-pledge', 'adm-tpl-pledge-status')" /><div id="adm-tpl-pledge-status" class="upload-status-msg"></div><input id="adm-tpl-pledge" class="form-control" dir="ltr" /></div>
               <div class="form-group"><label>عنوان استمارة التحكيم (عربي / إنجليزي)</label><input id="adm-tpl3-t-ar" class="form-control" style="margin-bottom:4px;" /><input id="adm-tpl3-t-en" class="form-control" dir="ltr" /></div>
               <div class="form-group"><label>وصف استمارة التحكيم (عربي / إنجليزي)</label><input id="adm-tpl3-d-ar" class="form-control" style="margin-bottom:4px;" /><input id="adm-tpl3-d-en" class="form-control" dir="ltr" /></div>
-              <div class="form-group"><label>رابط أو رفع استمارة التحكيم</label><input type="file" accept=".pdf,.doc,.docx" class="form-control" style="margin-bottom:4px;" onchange="handleGenericFileUpload(event, 'adm-tpl-review')" /><input id="adm-tpl-review" class="form-control" dir="ltr" /></div>
+              <div class="form-group"><label>رابط أو رفع استمارة التحكيم</label><input type="file" accept=".pdf,.doc,.docx" class="form-control" style="margin-bottom:4px;" onchange="ب(event, 'adm-tpl-review', 'adm-tpl-review-status')" /><div id="adm-tpl-review-status" class="upload-status-msg"></div><input id="adm-tpl-review" class="form-control" dir="ltr" /></div>
             </div>
           </div>
 
@@ -1777,7 +1793,11 @@
             <div class="form-grid">
               <input id="tpl-extra-title-ar" class="form-control" placeholder="اسم النموذج بالعربية" />
               <input id="tpl-extra-title-en" class="form-control" dir="ltr" placeholder="Template Title (English)" />
-              <input id="tpl-extra-url" class="form-control" dir="ltr" placeholder="رابط التحميل https://..." />
+              <div>
+  <input type="file" accept=".pdf,.doc,.docx" class="form-control" style="margin-bottom:4px;" onchange="handleGenericFileUpload(event, 'tpl-extra-url', 'tpl-extra-upload-status')" />
+  <div id="tpl-extra-upload-status" class="upload-status-msg"></div>
+  <input id="tpl-extra-url" class="form-control" dir="ltr" placeholder="رابط التحميل https://... (أو يُملأ بعد الرفع)" />
+</div>
               <button type="button" class="btn btn-accent" onclick="addExtraTemplate()">إضافة نموذج</button>
             </div>
             <div id="adm-extra-tpl-list" style="margin-top:8px; font-size:0.86rem;"></div>
@@ -1837,6 +1857,7 @@
               <div class="form-group">
                 <label>غلاف العدد (رفع من الجهاز أو رابط)</label>
                 <input type="file" accept="image/*" class="form-control" style="margin-bottom:6px;" onchange="handleIssueCoverUpload(event)" />
+<div id="iss-cover-upload-status" class="upload-status-msg"></div>
                 <input id="iss-cover" class="form-control" dir="ltr" placeholder="أو رابط صورة الغلاف" />
               </div>
               <div class="form-group">
@@ -2301,6 +2322,14 @@ Authors are notified of the peer-review decision within a maximum period of thre
 3. Author Contributions Statement: \"All authors contributed to the study conception, methodology, data collection, analysis, drafting, and final approval of the manuscript.\"`,
     guidelinesCustomAr: "",
     guidelinesCustomEn: "",
+showAuthBar: "yes",
+    allowRegister: "yes",
+    authLoginBtnAr: "تسجيل الدخول",
+    authLoginBtnEn: "Sign In",
+    authRegBtnAr: "إنشاء الحساب",
+    authRegBtnEn: "Create Account",
+    regClosedMsgAr: "إنشاء الحسابات الجديدة مغلق مؤقتاً من قبل إدارة المجلة.",
+    regClosedMsgEn: "New account registration is temporarily closed by the journal administration.",
     i18nOverrides: { ar: {}, en: {} }
   };
 
@@ -3714,106 +3743,227 @@ Authors are notified of the peer-review decision within a maximum period of thre
   // =========================================================================
   // 8. AUTHENTICATION & MODALS
   // =========================================================================
-    function closeAuthModalNow() {
+let isRegisterSubmitting = false;
+
+  function closeAuthModalNow() {
     const m = document.getElementById("auth-modal");
     if (m) {
       m.classList.remove("open");
-      m.style.setProperty("display", "none", "important");
+      m.style.removeProperty("display");
     }
     const lf = document.getElementById("login-form");
     const rf = document.getElementById("register-form");
     if (lf) lf.reset();
     if (rf) rf.reset();
   }
+
   function openAuthModal(tab) {
     applyLanguage();
-    switchAuthTab(tab);
+    const allowReg = (DB.cms.allowRegister !== "no");
+    const targetTab = (tab === "register" && !allowReg) ? "login" : tab;
+    switchAuthTab(targetTab);
     const m = document.getElementById("auth-modal");
     if (m) {
       m.style.removeProperty("display");
       m.classList.add("open");
-      m.style.setProperty("display", "flex", "important");
     }
-  }
-  function switchAuthTab(tab) {
-    document.getElementById("login-form").style.display = tab === "login" ? "block" : "none";
-    document.getElementById("register-form").style.display = tab === "register" ? "block" : "none";
-  }
-  async function handleRegister(e) {
-    e.preventDefault();
-    const isAr = currentLang === "ar";
-    const u = {
-      name: document.getElementById("reg-name").value.trim(),
-      degree: document.getElementById("reg-degree").value,
-      role: document.getElementById("reg-role").value,
-      specialty: document.getElementById("reg-specialty").value.trim(),
-      phone: document.getElementById("reg-phone").value.trim(),
-      email: document.getElementById("reg-email").value.trim(),
-      pass: document.getElementById("reg-pass").value
-    };
-    if (fbAuth) {
-      try {
-        const cred = await fbAuth.createUserWithEmailAndPassword(u.email, u.pass);
-        await cred.user.updateProfile({ displayName: u.name });
-        if (fbDb) {
-          await fbDb.collection("users").doc(cred.user.uid).set({
-            uid: cred.user.uid,
-            name: u.name,
-            degree: u.degree,
-            role: u.role,
-            specialty: u.specialty,
-            affiliation: u.specialty,
-            phone: u.phone,
-            email: u.email,
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
-        }
-      } catch (err) {
-        return alert((isAr ? "تعذر إنشاء الحساب في Firebase: " : "Firebase registration failed: ") + err.message);
-      }
-    }
-    DB.users.push({ name: u.name, degree: u.degree, role: u.role, specialty: u.specialty, phone: u.phone, email: u.email, pass: u.pass });
-    saveDB("users");
-    currentUser = { name: u.name, email: u.email, role: u.role };
-    localStorage.setItem("ijcsbi_user", JSON.stringify(currentUser));
-    closeAuthModalNow();
-    updateAuthBar();
-    setTimeout(() => {
-      alert(isAr ? `تم إنشاء حسابك وتسجيل دخولك بنجاح (${u.name})!` : `Your account has been created and you are now signed in (${u.name})!`);
-    }, 80);
   }
 
-  async function handleLogin(e) {
-    e.preventDefault();
+  function switchAuthTab(tab) {
     const isAr = currentLang === "ar";
-    const em = document.getElementById("login-email").value.trim();
-    const ps = document.getElementById("login-pass").value;
-    if (fbAuth) {
-      try {
-        const cred = await fbAuth.signInWithEmailAndPassword(em, ps);
-        const fullName = await resolveUserFullName(cred.user);
-        currentUser = { uid: cred.user.uid, name: fullName, email: cred.user.email };
-        localStorage.setItem("ijcsbi_user", JSON.stringify(currentUser));
-        closeModal("auth-modal");
-        updateAuthBar();
-        alert(isAr ? `تم تسجيل الدخول بنجاح! مرحباً، ${fullName}` : `Signed in successfully! Welcome, ${fullName}`);
-        return;
-      } catch (err) {
-        const localFound = DB.users.find(u => u.email === em && u.pass === ps);
-        if (!localFound) {
-          return alert((isAr ? "بيانات الدخول غير صحيحة." : "Invalid login credentials.") + "\n(" + err.code + ")");
-        }
-        currentUser = localFound;
-      }
-    } else {
-      const found = DB.users.find(u => u.email === em && u.pass === ps);
-      if (!found) return alert(isAr ? "بيانات الدخول غير صحيحة." : "Invalid login credentials.");
-      currentUser = found;
+    const allowReg = (DB.cms.allowRegister !== "no");
+    const loginForm = document.getElementById("login-form");
+    const regForm = document.getElementById("register-form");
+    const closedBanner = document.getElementById("register-closed-banner");
+    const loginBtn = document.getElementById("tab-login-btn");
+    const regBtn = document.getElementById("tab-reg-btn");
+
+    if (loginBtn) {
+      loginBtn.className = tab === "login" ? "btn-sm btn-theme" : "btn-sm btn-light";
+      loginBtn.textContent = isAr ? (DB.cms.authLoginBtnAr || DEFAULT_CMS.authLoginBtnAr) : (DB.cms.authLoginBtnEn || DEFAULT_CMS.authLoginBtnEn);
     }
-    localStorage.setItem("ijcsbi_user", JSON.stringify(currentUser));
-    closeModal("auth-modal");
-    updateAuthBar();
-    alert(isAr ? `تم تسجيل الدخول بنجاح! مرحباً، ${currentUser.name || em}` : `Signed in successfully! Welcome, ${currentUser.name || em}`);
+    if (regBtn) {
+      regBtn.style.display = allowReg ? "inline-flex" : "none";
+      regBtn.className = tab === "register" ? "btn-sm btn-theme" : "btn-sm btn-light";
+      regBtn.textContent = isAr ? (DB.cms.authRegBtnAr || DEFAULT_CMS.authRegBtnAr) : (DB.cms.authRegBtnEn || DEFAULT_CMS.authRegBtnEn);
+    }
+
+    if (tab === "register" && !allowReg) {
+      if (loginForm) loginForm.style.display = "none";
+      if (regForm) regForm.style.display = "none";
+      if (closedBanner) {
+        closedBanner.style.display = "block";
+        closedBanner.textContent = isAr ? (DB.cms.regClosedMsgAr || DEFAULT_CMS.regClosedMsgAr) : (DB.cms.regClosedMsgEn || DEFAULT_CMS.regClosedMsgEn);
+      }
+      return;
+    }
+
+    if (closedBanner) closedBanner.style.display = "none";
+    if (loginForm) loginForm.style.display = tab === "login" ? "block" : "none";
+    if (regForm) regForm.style.display = tab === "register" ? "block" : "none";
+  }
+
+async function handleRegister(e) {
+    if (e && typeof e.preventDefault === "function") e.preventDefault();
+    if (isRegisterSubmitting) return;
+
+    const isAr = currentLang === "ar";
+    if (DB.cms.allowRegister === "no") {
+      return alert(isAr ? (DB.cms.regClosedMsgAr || DEFAULT_CMS.regClosedMsgAr) : (DB.cms.regClosedMsgEn || DEFAULT_CMS.regClosedMsgEn));
+    }
+
+    const submitBtn = document.querySelector('#register-form button[type="submit"]');
+    isRegisterSubmitting = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.dataset.origText = submitBtn.textContent;
+      submitBtn.textContent = isAr ? "جارٍ إنشاء الحساب..." : "Creating account...";
+    }
+
+    const u = {
+      name: (document.getElementById("reg-name")?.value || "").trim(),
+      degree: document.getElementById("reg-degree")?.value || "",
+      role: document.getElementById("reg-role")?.value || "",
+      specialty: (document.getElementById("reg-specialty")?.value || "").trim(),
+      phone: (document.getElementById("reg-phone")?.value || "").trim(),
+      email: (document.getElementById("reg-email")?.value || "").trim(),
+      pass: document.getElementById("reg-pass")?.value || ""
+    };
+
+    const withTimeout = (promise, ms) => Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error("TIMEOUT")), ms))
+    ]);
+
+    let fbDone = false;
+
+    try {
+      if (fbAuth) {
+        const waitMs = window.location.protocol === "file:" ? 3500 : 7000;
+        const cred = await withTimeout(fbAuth.createUserWithEmailAndPassword(u.email, u.pass), waitMs);
+        try { await withTimeout(cred.user.updateProfile({ displayName: u.name }), 3000); } catch (pErr) {}
+        if (fbDb) {
+          try {
+            await withTimeout(fbDb.collection("users").doc(cred.user.uid).set({
+              uid: cred.user.uid,
+              name: u.name,
+              degree: u.degree,
+              role: u.role,
+              specialty: u.specialty,
+              affiliation: u.specialty,
+              phone: u.phone,
+              email: u.email,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }), 4000);
+          } catch (dErr) {}
+        }
+        fbDone = true;
+      }
+
+      if (!DB.users.some(x => x.email && x.email.toLowerCase() === u.email.toLowerCase())) {
+        DB.users.push({ name: u.name, degree: u.degree, role: u.role, specialty: u.specialty, phone: u.phone, email: u.email, pass: u.pass });
+        saveDB("users");
+      }
+
+      currentUser = { name: u.name, email: u.email, role: u.role };
+      localStorage.setItem("ijcsbi_user", JSON.stringify(currentUser));
+      closeAuthModalNow();
+      updateAuthBar();
+
+      setTimeout(() => {
+        if (window.location.protocol === "file:" && !fbDone) {
+          alert(isAr
+            ? `تم إنشاء حسابك وتسجيل دخولك محلياً (${u.name}). ملاحظة: عند رفع الموقع على الاستضافة (GitHub / Vercel) سيتم الربط الكامل مع Firebase.`
+            : `Account created and signed in locally (${u.name}). Note: Once hosted (GitHub / Vercel), full Firebase sync will run.`);
+        } else {
+          alert(isAr ? `تم إنشاء حسابك وتسجيل دخولك بنجاح (${u.name})!` : `Your account has been created and you are now signed in (${u.name})!`);
+        }
+      }, 80);
+    } catch (err) {
+      alert((isAr ? "تعذر إنشاء الحساب: " : "Registration failed: ") + (err.message || err));
+    } finally {
+      isRegisterSubmitting = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        if (submitBtn.dataset.origText) submitBtn.textContent = submitBtn.dataset.origText;
+      }
+    }
+  }
+
+async function handleLogin(e) {
+    if (e && typeof e.preventDefault === "function") e.preventDefault();
+    const isAr = currentLang === "ar";
+    const em = (document.getElementById("login-email")?.value || "").trim();
+    const ps = document.getElementById("login-pass")?.value || "";
+    const submitBtn = e?.target?.querySelector('button[type="submit"]') || document.querySelector('#login-form button[type="submit"]');
+
+    if (!em || !ps) {
+      return alert(isAr ? "يرجى إدخال البريد الإلكتروني وكلمة المرور." : "Please enter your email and password.");
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.dataset.origText = submitBtn.textContent;
+      submitBtn.textContent = isAr ? "جارٍ الدخول..." : "Signing in...";
+    }
+
+    const withTimeout = (promise, ms) => Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error("TIMEOUT")), ms))
+    ]);
+
+    try {
+      const localFound = DB.users.find(
+        u => u.email && u.email.toLowerCase() === em.toLowerCase() && u.pass === ps
+      );
+
+      if (fbAuth) {
+        try {
+          const waitMs = window.location.protocol === "file:" ? 3500 : 7000;
+          const cred = await withTimeout(fbAuth.signInWithEmailAndPassword(em, ps), waitMs);
+          let fullName = "";
+          try {
+            fullName = await withTimeout(resolveUserFullName(cred.user), 3000);
+          } catch (nErr) {
+            fullName = cred.user.displayName || (localFound && localFound.name) || em.split("@")[0];
+          }
+          currentUser = { uid: cred.user.uid, name: fullName, email: cred.user.email };
+          localStorage.setItem("ijcsbi_user", JSON.stringify(currentUser));
+          closeAuthModalNow();
+          updateAuthBar();
+          alert(isAr ? `تم تسجيل الدخول بنجاح! مرحباً، ${fullName}` : `Signed in successfully! Welcome, ${fullName}`);
+          return;
+        } catch (fbErr) {
+          if (localFound) {
+            currentUser = localFound;
+            localStorage.setItem("ijcsbi_user", JSON.stringify(currentUser));
+            closeAuthModalNow();
+            updateAuthBar();
+            alert(isAr ? `تم تسجيل الدخول محلياً! مرحباً، ${currentUser.name || em}` : `Signed in locally! Welcome, ${currentUser.name || em}`);
+            return;
+          }
+          const msg = (fbErr && fbErr.code === "auth/invalid-credential")
+            ? (isAr ? "البريد الإلكتروني أو كلمة المرور غير صحيحة." : "Invalid email or password.")
+            : ((isAr ? "تعذر تسجيل الدخول: " : "Sign-in failed: ") + (fbErr.code || fbErr.message || ""));
+          return alert(msg);
+        }
+      }
+
+      if (!localFound) {
+        return alert(isAr ? "بيانات الدخول غير صحيحة." : "Invalid login credentials.");
+      }
+
+      currentUser = localFound;
+      localStorage.setItem("ijcsbi_user", JSON.stringify(currentUser));
+      closeAuthModalNow();
+      updateAuthBar();
+      alert(isAr ? `تم تسجيل الدخول بنجاح! مرحباً، ${currentUser.name || em}` : `Signed in successfully! Welcome, ${currentUser.name || em}`);
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        if (submitBtn.dataset.origText) submitBtn.textContent = submitBtn.dataset.origText;
+      }
+    }
   }
 
   async function logoutUser() {
@@ -3824,42 +3974,51 @@ Authors are notified of the peer-review decision within a maximum period of thre
     localStorage.removeItem("ijcsbi_user");
     updateAuthBar();
   }
+
   function updateAuthBar() {
     const isAr = currentLang === "ar";
     const bar = document.getElementById("auth-bar-area");
+    if (!bar) return;
+
+    if (DB.cms.showAuthBar === "no") {
+      bar.style.display = "none";
+      return;
+    }
+    bar.style.display = "flex";
+
     if (currentUser) {
       bar.innerHTML = `<span style="font-weight:700; font-size:0.84rem;">${isAr ? "مرحباً،" : "Welcome,"} ${currentUser.name}</span> <button class="btn-sm btn-outline-light" onclick="logoutUser()">${isAr ? "خروج" : "Logout"}</button>`;
     } else {
-      const dict = I18N[currentLang];
+      const loginTxt = isAr ? (DB.cms.authLoginBtnAr || DEFAULT_CMS.authLoginBtnAr) : (DB.cms.authLoginBtnEn || DEFAULT_CMS.authLoginBtnEn);
+      const regTxt = isAr ? (DB.cms.authRegBtnAr || DEFAULT_CMS.authRegBtnAr) : (DB.cms.authRegBtnEn || DEFAULT_CMS.authRegBtnEn);
+      const allowReg = (DB.cms.allowRegister !== "no");
       bar.innerHTML = `
-        <button class="btn-sm btn-outline-light" onclick="openAuthModal('login')"><i class="fa-solid fa-right-to-bracket"></i> <span data-i18n="loginBtn">${dict.loginBtn}</span></button>
-        <button class="btn-sm btn-theme" onclick="openAuthModal('register')"><i class="fa-solid fa-user-plus"></i> <span data-i18n="regBtn">${dict.regBtn}</span></button>
+        <button class="btn-sm btn-outline-light" onclick="openAuthModal('login')"><i class="fa-solid fa-right-to-bracket"></i> <span>${loginTxt}</span></button>
+        ${allowReg ? `<button class="btn-sm btn-theme" onclick="openAuthModal('register')"><i class="fa-solid fa-user-plus"></i> <span>${regTxt}</span></button>` : ""}
       `;
     }
   }
-  function showInfoModal(html) { document.getElementById("info-modal-body").innerHTML = html; document.getElementById("info-modal").classList.add("open"); }
+
+  function showInfoModal(html) {
+    document.getElementById("info-modal-body").innerHTML = html;
+    const m = document.getElementById("info-modal");
+    m.style.removeProperty("display");
+    m.classList.add("open");
+  }
+
   function closeModal(id) {
     const el = document.getElementById(id);
     if (!el) return;
     el.classList.remove("open");
-    el.style.display = "none";
+    el.style.removeProperty("display");
     if (id === "auth-modal") {
       closeAuthModalNow();
     }
   }
+
   document.addEventListener("click", e => {
     if (e.target && e.target.classList && e.target.classList.contains("modal-backdrop")) {
       closeModal(e.target.id);
-    }
-  });
-  window.addEventListener("DOMContentLoaded", () => {
-    const regForm = document.getElementById("register-form");
-    if (regForm) {
-      regForm.addEventListener("submit", async function(ev) {
-        if (!ev.defaultPrevented) {
-          await handleRegister(ev);
-        }
-      }, true);
     }
   });
 
@@ -3978,6 +4137,8 @@ Authors are notified of the peer-review decision within a maximum period of thre
     document.getElementById("tpl-extra-title-ar").value = "";
     document.getElementById("tpl-extra-title-en").value = "";
     document.getElementById("tpl-extra-url").value = "";
+const extraSt = document.getElementById("tpl-extra-upload-status");
+    if (extraSt) extraSt.textContent = "";
   }
 
   function deleteExtraTemplate(id) {
@@ -4107,9 +4268,11 @@ Authors are notified of the peer-review decision within a maximum period of thre
     saveDB("board"); renderEditorialBoard(""); renderAdminTables();
   }
 
-  function handleIssueCoverUpload(event) {
+function handleIssueCoverUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
+    const st = document.getElementById("iss-cover-upload-status");
+    if (st) { st.style.color = "var(--secondary)"; st.textContent = "جارٍ تجهيز وضغط صورة الغلاف..."; }
     const reader = new FileReader();
     reader.onload = function(e) {
       const img = new Image();
@@ -4121,6 +4284,7 @@ Authors are notified of the peer-review decision within a maximum period of thre
         canvas.height = Math.round(img.height * scale);
         canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
         document.getElementById("iss-cover").value = canvas.toDataURL("image/jpeg", 0.80);
+        if (st) { st.style.color = "var(--success)"; st.textContent = "تم تجهيز غلاف العدد بنجاح (" + file.name + "). اضغطي «حفظ الإصدار» للتثبيت."; }
       };
       img.src = e.target.result;
     };
@@ -4903,11 +5067,16 @@ Authors are notified of the peer-review decision within a maximum period of thre
     }
   }
 
-  async function handleGenericFileUpload(event, targetInputId, statusElId) {
+async function handleGenericFileUpload(event, targetInputId, statusElId) {
     const file = event.target.files[0];
     if (!file) return;
+    const isAr = currentLang === "ar";
     const statusEl = statusElId ? document.getElementById(statusElId) : null;
-    if (statusEl) statusEl.textContent = currentLang === "ar" ? ("جارٍ رفع الملف: " + file.name + " ...") : ("Uploading: " + file.name + " ...");
+    const targetInput = document.getElementById(targetInputId);
+    if (statusEl) {
+      statusEl.style.color = "var(--secondary)";
+      statusEl.textContent = isAr ? ("جارٍ معالجة ورفع الملف: " + file.name + " ...") : ("Uploading: " + file.name + " ...");
+    }
 
     const sbUrl = (DB.cms.sbUrl || "").trim().replace(/\/+$/, "");
     const sbKey = (DB.cms.sbKey || "").trim();
@@ -4929,23 +5098,43 @@ Authors are notified of the peer-review decision within a maximum period of thre
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const publicUrl = `${sbUrl}/storage/v1/object/public/${sbBucket}/${safeName}`;
-        document.getElementById(targetInputId).value = publicUrl;
-        if (statusEl) statusEl.textContent = currentLang === "ar" ? ("تم رفع الملف بنجاح: " + file.name) : ("Uploaded successfully: " + file.name);
-        else alert("تم رفع الملف إلى التخزين السحابي بنجاح!");
+        if (targetInput) targetInput.value = publicUrl;
+        if (statusEl) {
+          statusEl.style.color = "var(--success)";
+          statusEl.textContent = isAr ? ("تم رفع الملف سحابياً بنجاح: " + file.name) : ("Uploaded to cloud successfully: " + file.name);
+        }
         return;
       } catch (err) {
-        if (statusEl) statusEl.textContent = currentLang === "ar" ? ("تعذر الرفع السحابي (" + err.message + ")؛ يمكنك لصق رابط أو الإرسال بالبريد.") : ("Cloud upload failed (" + err.message + "); paste a link or email us.");
+        if (statusEl) {
+          statusEl.style.color = "var(--danger)";
+          statusEl.textContent = isAr ? ("تعذر الرفع السحابي (" + err.message + ")؛ جارٍ التجهيز المحلي...") : ("Cloud upload failed (" + err.message + "); preparing local fallback...");
+        }
       }
     }
 
+    const isCmsTemplate = targetInputId.startsWith("adm-tpl") || targetInputId === "tpl-extra-url";
+    if (!isCmsTemplate && file.size <= 350 * 1024) {
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        if (targetInput) targetInput.value = ev.target.result;
+        if (statusEl) {
+          statusEl.style.color = "var(--success)";
+          statusEl.textContent = isAr
+            ? ("تم إرفاق الملف بنجاح (" + file.name + ").")
+            : ("File attached successfully (" + file.name + ").");
+        }
+      };
+      reader.readAsDataURL(file);
+      return;
+    }
+
     const blobUrl = URL.createObjectURL(file);
-    document.getElementById(targetInputId).value = blobUrl;
+    if (targetInput) targetInput.value = blobUrl;
     if (statusEl) {
-      statusEl.textContent = currentLang === "ar"
-        ? ("تم إرفاق الملف مؤقتاً (" + file.name + "). لضمان وصوله لهيئة التحرير، أرسله أيضاً عبر البريد الرسمي أو الصق رابط Google Drive.")
-        : ("File attached locally (" + file.name + "). Please also email it to the editorial office or paste a Drive link.");
-    } else {
-      alert("تم اختيار الملف محلياً (" + file.name + "). لتفعيل الرفع السحابي الدائم لكل الزوار اربطي Supabase Storage من تبويب 1 أو الصقي رابط Drive / GitHub.");
+      statusEl.style.color = "var(--secondary)";
+      statusEl.textContent = isAr
+        ? ("تم اختيار الملف (" + file.name + "). ولضمان إتاحته الدائمة لكل الزوار يُفضّل ربط Supabase في تبويب 1 أو لصق رابط Google Drive.")
+        : ("File selected (" + file.name + "). For permanent public access, connect Supabase in Tab 1 or paste a Google Drive link.");
     }
   }
 
@@ -5043,6 +5232,14 @@ Authors are notified of the peer-review decision within a maximum period of thre
     setVal("adm-show-newsletter", c.showNewsletterWidget || "yes");
     setVal("adm-show-float-submit", c.showFloatSubmit || "yes");
     setVal("adm-show-email-submit", c.showEmailSubmitBox || "yes");
+setVal("adm-show-auth-bar", c.showAuthBar || "yes");
+    setVal("adm-allow-register", c.allowRegister || "yes");
+    setVal("adm-auth-login-ar", c.authLoginBtnAr || DEFAULT_CMS.authLoginBtnAr);
+    setVal("adm-auth-login-en", c.authLoginBtnEn || DEFAULT_CMS.authLoginBtnEn);
+    setVal("adm-auth-reg-ar", c.authRegBtnAr || DEFAULT_CMS.authRegBtnAr);
+    setVal("adm-auth-reg-en", c.authRegBtnEn || DEFAULT_CMS.authRegBtnEn);
+    setVal("adm-reg-closed-ar", c.regClosedMsgAr || DEFAULT_CMS.regClosedMsgAr);
+    setVal("adm-reg-closed-en", c.regClosedMsgEn || DEFAULT_CMS.regClosedMsgEn);
 
     // Tab 2
     setVal("adm-pub1-t-ar", c.pubCard1TitleAr || DEFAULT_CMS.pubCard1TitleAr);
@@ -5125,6 +5322,15 @@ Authors are notified of the peer-review decision within a maximum period of thre
     c.showNewsletterWidget = getVal("adm-show-newsletter", "yes");
     c.showFloatSubmit = getVal("adm-show-float-submit", "yes");
     c.showEmailSubmitBox = getVal("adm-show-email-submit", "yes");
+c.showAuthBar = getVal("adm-show-auth-bar", "yes");
+    c.allowRegister = getVal("adm-allow-register", "yes");
+    c.authLoginBtnAr = getVal("adm-auth-login-ar", DEFAULT_CMS.authLoginBtnAr).trim() || DEFAULT_CMS.authLoginBtnAr;
+    c.authLoginBtnEn = getVal("adm-auth-login-en", DEFAULT_CMS.authLoginBtnEn).trim() || DEFAULT_CMS.authLoginBtnEn;
+    c.authRegBtnAr = getVal("adm-auth-reg-ar", DEFAULT_CMS.authRegBtnAr).trim() || DEFAULT_CMS.authRegBtnAr;
+    c.authRegBtnEn = getVal("adm-auth-reg-en", DEFAULT_CMS.authRegBtnEn).trim() || DEFAULT_CMS.authRegBtnEn;
+    c.regClosedMsgAr = getVal("adm-reg-closed-ar", DEFAULT_CMS.regClosedMsgAr).trim() || DEFAULT_CMS.regClosedMsgAr;
+    c.regClosedMsgEn = getVal("adm-reg-closed-en", DEFAULT_CMS.regClosedMsgEn).trim() || DEFAULT_CMS.regClosedMsgEn;
+    updateAuthBar();
   }
 
   function saveExtendedPagesContent() {
