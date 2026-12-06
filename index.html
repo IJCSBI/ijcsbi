@@ -1065,18 +1065,27 @@
     }
 
 
-  /* CLS Prevention & Font/Icon Stability */
-  .top-utility { min-height: 38px; }
-  .news-ticker { min-height: 40px; }
-  .main-header { min-height: 132px; }
-  .navbar { min-height: 48px; }
+  /* CLS Prevention & Zero-Shift Header/Navbar Lock */
+  .top-utility { min-height: 40px; }
+  .news-ticker { height: 40px; overflow: hidden; display: flex; align-items: center; }
+  .main-header { min-height: 136px; }
+  .navbar { min-height: 52px; }
+  @media (min-width: 961px) {
+    .top-utility { height: 40px; overflow: hidden; display: flex; align-items: center; }
+    .main-header { height: 136px; overflow: hidden; display: flex; align-items: center; }
+    .navbar { height: 52px; }
+    .nav-container { flex-wrap: nowrap; height: 52px; gap: 6px; }
+    .nav-list { flex-wrap: nowrap; height: 52px; }
+    .nav-link { padding: 14px 10px; font-size: 0.88rem; white-space: nowrap; }
+    .nav-search { min-width: 175px; max-width: 220px; margin: 0; flex-shrink: 1; }
+  }
   #disp-journal-logo { aspect-ratio: 1 / 1; object-fit: contain; }
   #disp-cover-img { aspect-ratio: 252 / 347; object-fit: cover; }
   #page-home { min-height: 760px; }
   #home-domains-grid { min-height: 260px; }
   #left-col-panel { min-height: 520px; }
   .workspace aside { min-height: 620px; }
-  .fa-solid, .fa-brands, .fa-regular { display: inline-block; min-width: 1.1em; text-align: center; }
+  .fa-solid, .fa-brands, .fa-regular { display: inline-block; width: 1.15em; text-align: center; }
 
 </style>
 </head>
