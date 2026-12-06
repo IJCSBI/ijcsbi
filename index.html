@@ -4746,14 +4746,15 @@ function handleIssueCoverUpload(event) {
       const safeName = Date.now() + "-" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
       const uploadEndpoint = `${sbUrl}/storage/v1/object/${sbBucket}/${safeName}`;
       try {
+        const sbHeaders = {
+          "apikey": sbKey,
+          "Content-Type": "application/pdf",
+          "x-upsert": "true"
+        };
+        if (!sbKey.startsWith("sb_publishable_")) sbHeaders["Authorization"] = "Bearer " + sbKey;
         const res = await fetch(uploadEndpoint, {
           method: "POST",
-          headers: {
-            "Authorization": "Bearer " + sbKey,
-            "apikey": sbKey,
-            "Content-Type": "application/pdf",
-            "x-upsert": "true"
-          },
+          headers: sbHeaders,
           body: file
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -5453,6 +5454,125 @@ function handleIssueCoverUpload(event) {
     reader.readAsDataURL(file);
   }
 
+  async function editFirebaseSubmission(docId, code) {
+    const s = DB.submissions.find(x => (docId && x._docId === docId) || (code && x.code === code));
+    const newTitle = prompt("تعديل عنوان البحث:", s ? (s.titleAr || s.title || "") : "");
+    if (newTitle === null) return;
+    const newAuthor = prompt("تعديل اسم الباحث:", s ? (s.author || "") : "");
+    if (newAuthor === null) return;
+    const newField = prompt("تعديل التخصص:", s ? (s.field || s.category || "") : "");
+    if (newField === null) return;
+    const upd = { titleAr: newTitle.trim(), title: newTitle.trim(), author: newAuthor.trim(), field: newField.trim() };
+    initFirebaseIfReady();
+    if (fbDb && docId) {
+      try {
+        await fbDb.collection("submissions").doc(docId).update(upd);
+        showLiveSyncToast("تم تعديل بيانات البحث على Firebase بنجاح ✓", "ok");
+      } catch (err) {
+        showLiveSyncToast("تعذر تعديل البحث على Firebase: " + (err.message || err), "err");
+        return;
+      }
+    }
+    if (s) Object.assign(s, upd);
+    loadFirebaseRecordsForAdmin();
+  }
+
+  async function deleteFirebaseSubmission(docId, code) {
+    if (!confirm("هل تريدين حذف هذا البحث نهائياً من Firebase؟")) return;
+    initFirebaseIfReady();
+    if (fbDb && docId) {
+      try {
+        await fbDb.collection("submissions").doc(docId).delete();
+        showLiveSyncToast("تم حذف البحث من Firebase بنجاح ✓", "ok");
+      } catch (err) {
+        showLiveSyncToast("تعذر حذف البحث من Firebase: " + (err.message || err), "err");
+        return;
+      }
+    }
+    DB.submissions = DB.submissions.filter(x => (docId ? x._docId !== docId : true) && (code ? x.code !== code : true));
+    loadFirebaseRecordsForAdmin();
+  }
+
+  async function editFirebaseComplaint(docId) {
+    const c = DB.complaints.find(x => x._docId === docId);
+    const newName = prompt("تعديل الاسم:", c ? (c.name || "") : "");
+    if (newName === null) return;
+    const newType = prompt("تعديل النوع:", c ? (c.type || "") : "");
+    if (newType === null) return;
+    const newMsg = prompt("تعديل نص الرسالة:", c ? (c.message || "") : "");
+    if (newMsg === null) return;
+    const upd = { name: newName.trim(), type: newType.trim(), message: newMsg.trim() };
+    initFirebaseIfReady();
+    if (fbDb && docId) {
+      try {
+        await fbDb.collection("complaints").doc(docId).update(upd);
+        showLiveSyncToast("تم تعديل الشكوى/المقترح على Firebase بنجاح ✓", "ok");
+      } catch (err) {
+        showLiveSyncToast("تعذر التعديل على Firebase: " + (err.message || err), "err");
+        return;
+      }
+    }
+    if (c) Object.assign(c, upd);
+    loadFirebaseRecordsForAdmin();
+  }
+
+  async function deleteFirebaseComplaint(docId) {
+    if (!confirm("هل تريدين حذف هذه الشكوى/المقترح نهائياً من Firebase؟")) return;
+    initFirebaseIfReady();
+    if (fbDb && docId) {
+      try {
+        await fbDb.collection("complaints").doc(docId).delete();
+        showLiveSyncToast("تم حذف الشكوى من Firebase بنجاح ✓", "ok");
+      } catch (err) {
+        showLiveSyncToast("تعذر الحذف من Firebase: " + (err.message || err), "err");
+        return;
+      }
+    }
+    DB.complaints = DB.complaints.filter(x => x._docId !== docId);
+    loadFirebaseRecordsForAdmin();
+  }
+
+  async function editFirebaseJoinRequest(docId) {
+    const j = DB.joinRequests.find(x => x._docId === docId);
+    const newName = prompt("تعديل الاسم:", j ? (j.name || "") : "");
+    if (newName === null) return;
+    const newAffil = prompt("تعديل الجامعة / الانتماء:", j ? (j.affil || "") : "");
+    if (newAffil === null) return;
+    const newSpec = prompt("تعديل التخصص:", j ? (j.spec || "") : "");
+    if (newSpec === null) return;
+    const newRole = prompt("تعديل النوع (محكم / محرر):", j ? (j.roleLabel || j.roleType || "") : "");
+    if (newRole === null) return;
+    const upd = { name: newName.trim(), affil: newAffil.trim(), spec: newSpec.trim(), roleLabel: newRole.trim() };
+    initFirebaseIfReady();
+    if (fbDb && docId) {
+      try {
+        await fbDb.collection("join_requests").doc(docId).update(upd);
+        showLiveSyncToast("تم تعديل بيانات الطلب على Firebase بنجاح ✓", "ok");
+      } catch (err) {
+        showLiveSyncToast("تعذر تعديل الطلب على Firebase: " + (err.message || err), "err");
+        return;
+      }
+    }
+    if (j) Object.assign(j, upd);
+    loadFirebaseRecordsForAdmin();
+  }
+
+  async function deleteFirebaseJoinRequest(docId) {
+    if (!confirm("هل تريدين حذف هذا الطلب نهائياً من Firebase؟")) return;
+    initFirebaseIfReady();
+    if (fbDb && docId) {
+      try {
+        await fbDb.collection("join_requests").doc(docId).delete();
+        showLiveSyncToast("تم حذف الطلب من Firebase بنجاح ✓", "ok");
+      } catch (err) {
+        showLiveSyncToast("تعذر حذف الطلب من Firebase: " + (err.message || err), "err");
+        return;
+      }
+    }
+    DB.joinRequests = DB.joinRequests.filter(x => x._docId !== docId);
+    loadFirebaseRecordsForAdmin();
+  }
+
   async function loadFirebaseRecordsForAdmin() {
     const out = document.getElementById("admin-firebase-output");
     if (!fbDb) {
@@ -5493,12 +5613,16 @@ function handleIssueCoverUpload(event) {
       if (subsSnap.empty) {
         html += `<p style="color:var(--muted); margin-bottom:12px;">لا توجد أبحاث مسجلة بعد.</p>`;
       } else {
-        html += `<div class="table-wrap" style="margin-bottom:16px;"><table><thead><tr><th>الكود</th><th>الباحث</th><th>العنوان</th><th>التخصص</th></tr></thead><tbody>`;
+        html += `<div class="table-wrap" style="margin-bottom:16px;"><table><thead><tr><th>الكود</th><th>الباحث</th><th>العنوان</th><th>التخصص</th><th>إجراء</th></tr></thead><tbody>`;
         subsSnap.forEach(doc => {
           const s = doc.data();
-          html += `<tr><td>${s.code || "-"}</td><td>${s.author || ""}<br><small dir="ltr">${s.email || ""}</small></td><td>${s.titleAr || s.title || ""}</td><td>${s.field || s.category || ""}</td></tr>`;
-          if (s.code && !DB.submissions.some(x => x.code === s.code)) {
+          const safeId = doc.id.replace(/'/g, "\\'");
+          const safeCode = (s.code || "").replace(/'/g, "\\'");
+          html += `<tr><td>${s.code || "-"}</td><td>${s.author || ""}<br><small dir="ltr">${s.email || ""}</small></td><td>${s.titleAr || s.title || ""}</td><td>${s.field || s.category || ""}</td><td style="white-space:nowrap;"><button type="button" class="btn-sm btn-light" onclick="editFirebaseSubmission('${safeId}', '${safeCode}')"><i class="fa-solid fa-pen"></i> تعديل</button> <button type="button" class="btn-sm btn-danger" onclick="deleteFirebaseSubmission('${safeId}', '${safeCode}')"><i class="fa-solid fa-trash"></i> حذف</button></td></tr>`;
+          const exSub = s.code ? DB.submissions.find(x => x.code === s.code) : null;
+          if (s.code && !exSub) {
             DB.submissions.unshift(Object.assign({
+              _docId: doc.id,
               date: s.date || "",
               affiliation: s.affiliation || "",
               phone: s.phone || "",
@@ -5514,6 +5638,8 @@ function handleIssueCoverUpload(event) {
               editorNote: s.editorNote || "",
               status: s.status || "تم الاستلام – قيد الفحص الأولي (خلال أسبوعين)"
             }, s));
+          } else if (exSub && !exSub._docId) {
+            exSub._docId = doc.id;
           }
         });
         html += `</tbody></table></div>`;
@@ -5523,11 +5649,12 @@ function handleIssueCoverUpload(event) {
       if (compsSnap.empty) {
         html += `<p style="color:var(--muted);">لا توجد شكاوى أو مقترحات مسجلة بعد.</p>`;
       } else {
-        html += `<div class="table-wrap"><table><thead><tr><th>الاسم</th><th>النوع</th><th>البريد</th><th>الرسالة</th></tr></thead><tbody>`;
+        html += `<div class="table-wrap"><table><thead><tr><th>الاسم</th><th>النوع</th><th>البريد</th><th>الرسالة</th><th>إجراء</th></tr></thead><tbody>`;
         DB.complaints = [];
         compsSnap.forEach(doc => {
           const c = doc.data();
-          html += `<tr><td>${c.name || ""}</td><td>${c.type || ""}</td><td dir="ltr">${c.email || ""}</td><td>${c.message || ""}</td></tr>`;
+          const safeId = doc.id.replace(/'/g, "\\'");
+          html += `<tr><td>${c.name || ""}</td><td>${c.type || ""}</td><td dir="ltr">${c.email || ""}</td><td>${c.message || ""}</td><td style="white-space:nowrap;"><button type="button" class="btn-sm btn-light" onclick="editFirebaseComplaint('${safeId}')"><i class="fa-solid fa-pen"></i> تعديل</button> <button type="button" class="btn-sm btn-danger" onclick="deleteFirebaseComplaint('${safeId}')"><i class="fa-solid fa-trash"></i> حذف</button></td></tr>`;
           DB.complaints.push({ _docId: doc.id, date: c.date || "-", name: c.name || "", email: c.email || "", type: c.type || "", message: c.message || "", status: c.status || "جديدة" });
         });
         html += `</tbody></table></div>`;
@@ -5537,11 +5664,12 @@ function handleIssueCoverUpload(event) {
       if (joinsSnap.empty) {
         html += `<p style="color:var(--muted);">لا توجد طلبات مسجلة بعد.</p>`;
       } else {
-        html += `<div class="table-wrap"><table><thead><tr><th>النوع</th><th>الاسم</th><th>الجامعة</th><th>التخصص</th><th>السيرة الذاتية</th></tr></thead><tbody>`;
+        html += `<div class="table-wrap"><table><thead><tr><th>النوع</th><th>الاسم</th><th>الجامعة</th><th>التخصص</th><th>السيرة الذاتية</th><th>إجراء</th></tr></thead><tbody>`;
         DB.joinRequests = [];
         joinsSnap.forEach(doc => {
           const j = doc.data();
-          html += `<tr><td>${j.roleLabel || j.roleType || ""}</td><td>${j.degree || ""} ${j.name || ""}</td><td>${j.affil || ""}</td><td>${j.spec || ""}</td><td>${j.cvUrl ? `<a href="${formatDownloadUrl(j.cvUrl)}" target="_blank">عرض الـ CV</a>` : "-"}</td></tr>`;
+          const safeId = doc.id.replace(/'/g, "\\'");
+          html += `<tr><td>${j.roleLabel || j.roleType || ""}</td><td>${j.degree || ""} ${j.name || ""}</td><td>${j.affil || ""}</td><td>${j.spec || ""}</td><td>${j.cvUrl ? `<a href="${formatDownloadUrl(j.cvUrl)}" target="_blank">عرض الـ CV</a>` : "-"}</td><td style="white-space:nowrap;"><button type="button" class="btn-sm btn-light" onclick="editFirebaseJoinRequest('${safeId}')"><i class="fa-solid fa-pen"></i> تعديل</button> <button type="button" class="btn-sm btn-danger" onclick="deleteFirebaseJoinRequest('${safeId}')"><i class="fa-solid fa-trash"></i> حذف</button></td></tr>`;
           DB.joinRequests.push(Object.assign({ _docId: doc.id, id: j.id || doc.id, status: j.status || "قيد المراجعة" }, j));
         });
         html += `</tbody></table></div>`;
@@ -5706,14 +5834,15 @@ async function handleGenericFileUpload(event, targetInputId, statusElId) {
       const safeName = Date.now() + "-" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
       const uploadEndpoint = `${sbUrl}/storage/v1/object/${sbBucket}/${safeName}`;
       try {
+        const sbHeaders = {
+          "apikey": sbKey,
+          "Content-Type": file.type || "application/octet-stream",
+          "x-upsert": "true"
+        };
+        if (!sbKey.startsWith("sb_publishable_")) sbHeaders["Authorization"] = "Bearer " + sbKey;
         const res = await fetch(uploadEndpoint, {
           method: "POST",
-          headers: {
-            "Authorization": "Bearer " + sbKey,
-            "apikey": sbKey,
-            "Content-Type": file.type || "application/octet-stream",
-            "x-upsert": "true"
-          },
+          headers: sbHeaders,
           body: file
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
