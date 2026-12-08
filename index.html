@@ -1087,6 +1087,8 @@
   .workspace aside { min-height: 620px; }
   .fa-solid, .fa-brands, .fa-regular { display: inline-block; width: 1.15em; text-align: center; }
 
+
+  @media (max-width: 720px) { .art-author-row { grid-template-columns: 1fr !important; } }
 </style>
 </head>
 <body>
@@ -2022,8 +2024,8 @@
 <input id="art-edit-id" type="hidden"/>
 <div class="form-grid">
 <input aria-label="عنوان البحث بالعربية *" class="form-control" id="art-title-ar" placeholder="عنوان البحث بالعربية *"/>
-<input aria-label="Article Title in English *" class="form-control" dir="ltr" id="art-title-en" placeholder="Article Title in English *"/>
-<input aria-label="أسماء المؤلفين *" class="form-control" id="art-authors" placeholder="أسماء المؤلفين *"/>
+<input aria-label="Article Title in English *" class="form-control" dir="ltr" id="art-title-en" placeholder="Article Title in English (اختياري)"/>
+<input id="art-authors" type="hidden"/>
 <select aria-label="art-field" class="form-control" id="art-field"><option>المحاسبة والمراجعة</option><option>إدارة الأعمال</option><option>الاقتصاد والمالية العامة</option><option>الإحصاء وعلم البيانات</option><option>نظم المعلومات وذكاء الأعمال</option><option>الدراسات القانونية للإدارة والمال</option></select>
 <select aria-label="art-placement" class="form-control" id="art-placement"><option value="current">العدد الحالي</option><option value="past">الأعداد السابقة</option><option value="online-first">تحت النشر</option></select>
 <select aria-label="العدد التابع له البحث" class="form-control" id="art-issue-id" title="العدد التابع له البحث"></select>
@@ -2032,8 +2034,15 @@
 <input aria-label="الكلمات المفتاحية" class="form-control" id="art-keywords" placeholder="الكلمات المفتاحية"/>
 <div>
 <input accept="application/pdf" aria-label="حقل إدخال" class="form-control" onchange="handlePdfFileUpload(event, 'art-pdf')" style="margin-bottom:6px;" type="file"/>
-<input aria-label="رابط ملف البحث PDF (Drive / GitHub / رفع مباشر) *" class="form-control" dir="ltr" id="art-pdf" placeholder="رابط ملف البحث PDF (Drive / GitHub / رفع مباشر) *"/>
+<input aria-label="رابط ملف البحث PDF (Drive / GitHub / رفع مباشر) *" class="form-control" dir="ltr" id="art-pdf" placeholder="رابط ملف البحث PDF (اختياري لأبحاث تحت النشر)"/>
 </div>
+</div>
+<div style="background:#fff; border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-top:10px;">
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+<strong style="font-size:0.88rem; color:var(--primary);"><i aria-hidden="true" class="fa-solid fa-users"></i> المؤلفون (كل مؤلف في خانة مستقلة مع الدرجة العلمية والجامعة) *</strong>
+<button class="btn-sm btn-theme" onclick="addArticleAuthorRow()" type="button"><i aria-hidden="true" class="fa-solid fa-user-plus"></i> إضافة مؤلف آخر</button>
+</div>
+<div id="art-authors-rows" style="display:flex; flex-direction:column; gap:7px;"></div>
 </div>
 <div class="form-grid" style="margin-top:10px;">
 <textarea aria-label="ملخص البحث (بالعربية)" class="form-control" id="art-abstract" placeholder="ملخص البحث (بالعربية)" rows="3"></textarea>
@@ -3469,7 +3478,7 @@ function renderAll() {
       </div>
 
       <div class="guide-block">
-        <h3><i class="fa-solid fa-sliders"></i> ت. التنسيق الفني وصفحة العنوان والملخص</h3>
+        <h3><i class="fa-solid fa-sliders"></i> ت – خ. التنسيق الفني وصفحة العنوان والملخص</h3>
         <div class="domains-grid">
           <div class="domain-card">
             <h4>ترقيم الأسطر والمسافات</h4>
@@ -3886,7 +3895,7 @@ function renderAll() {
         <span class="article-badge">${a.field}</span>
         <div class="article-title" onclick="openArticleModal('${a.id}')">${isAr ? a.titleAr : (a.titleEn || a.titleAr)}</div>
         <div class="article-meta">
-          <span><i class="fa-solid fa-user"></i> ${a.authors}</span>
+          <div style="width:100%;">${formatArticleAuthorsHtml(a)}</div>
           ${a.pages ? `<span><i class="fa-solid fa-file"></i> ${isAr ? "ص" : "pp."} ${a.pages}</span>` : ""}
         </div>
         ${absText ? `<div class="article-abstract-preview">${absText}</div>` : ""}
@@ -3915,7 +3924,8 @@ function renderAll() {
     const issueLabel = linkedIssue ? (isAr ? linkedIssue.title : (linkedIssue.titleEn || linkedIssue.title)) : (isAr ? "المجلد الأول – العدد الأول" : "Vol. 1, Issue 1");
     const journalName = isAr ? (DB.cms.journalTitleAr || DEFAULT_CMS.journalTitleAr) : (DB.cms.journalTitleEn || DEFAULT_CMS.journalTitleEn);
     const citeTitle = isAr ? (a.titleAr || a.titleEn) : (a.titleEn || a.titleAr);
-    const citeText = `${a.authors} (${pubYear}). ${citeTitle}. ${journalName}, ${issueLabel}${a.pages ? (isAr ? "، ص " + a.pages : ", pp. " + a.pages) : ""}${a.doi ? ". " + a.doi : "."}`;
+    const citeAuthorNames = (Array.isArray(a.authorsList) && a.authorsList.length) ? a.authorsList.map(x => x.name).filter(Boolean).join(isAr ? "، " : ", ") : (a.authors || "").replace(/\n+/g, isAr ? "، " : ", ");
+      const citeText = `${citeAuthorNames} (${pubYear}). ${citeTitle}. ${journalName}, ${issueLabel}${a.pages ? (isAr ? "، ص " + a.pages : ", pp. " + a.pages) : ""}${a.doi ? ". " + a.doi : "."}`;
     const showViewer = (DB.cms.showPdfViewerBtn !== "no");
     const showCite = (DB.cms.showCiteBox !== "no");
 
@@ -3924,7 +3934,7 @@ function renderAll() {
       <h3 style="color:var(--primary); font-size:1.22rem; margin:6px 0 8px;">${isAr ? a.titleAr : (a.titleEn || a.titleAr)}</h3>
       ${a.titleEn && a.titleAr ? `<p style="color:var(--muted); font-size:0.92rem; margin-bottom:10px;" dir="${isAr ? "ltr" : "rtl"}">${isAr ? a.titleEn : a.titleAr}</p>` : ""}
       <div class="article-meta" style="background:#f8fafc; padding:10px 12px; border-radius:7px; border:1px solid var(--border);">
-        <span><i class="fa-solid fa-user"></i> <strong>${isAr ? "المؤلفون:" : "Authors:"}</strong> ${a.authors}</span>
+        <div style="width:100%;"><strong><i class="fa-solid fa-users"></i> ${isAr ? "المؤلفون:" : "Authors:"}</strong><div style="margin-top:4px;">${formatArticleAuthorsHtml(a)}</div></div>
         <span><i class="fa-solid fa-calendar-days"></i> <strong>${isAr ? "الإصدار:" : "Issue:"}</strong> ${issueLabel} (${pubYear})</span>
         ${a.pages ? `<span><i class="fa-solid fa-file"></i> <strong>${isAr ? "الصفحات:" : "Pages:"}</strong> ${a.pages}</span>` : ""}
       </div>
@@ -4446,6 +4456,7 @@ async function handleLogin(e) {
 
   function openAdminModal() {
     subscribeSiteDataLive();
+    if (document.getElementById("art-authors-rows") && !document.querySelector("#art-authors-rows .art-author-row")) addArticleAuthorRow();
     document.getElementById("admin-modal").classList.add("open");
     document.getElementById("admin-pass-input").focus();
   }
@@ -4862,11 +4873,79 @@ function handleIssueCoverUpload(event) {
     renderAdminTables();
   }
 
+  function formatArticleAuthorsHtml(a) {
+    if (Array.isArray(a.authorsList) && a.authorsList.length) {
+      return a.authorsList.map(item => {
+        const parts = [item.degree, item.affil].filter(Boolean).join(" – ");
+        return `<div style="display:flex; align-items:baseline; gap:6px; margin-bottom:2px; line-height:1.5;"><i class="fa-solid fa-user-graduate" style="color:var(--secondary); font-size:0.8rem;"></i> <span><strong>${item.name || ""}</strong>${parts ? ` <span style="color:var(--muted); font-size:0.86rem;">(${parts})</span>` : ""}</span></div>`;
+      }).join("");
+    }
+    const lines = String(a.authors || "").split(/\n+/).map(x => x.trim()).filter(Boolean);
+    return lines.map(ln => `<div style="display:flex; align-items:baseline; gap:6px; margin-bottom:2px; line-height:1.5;"><i class="fa-solid fa-user-graduate" style="color:var(--secondary); font-size:0.8rem;"></i> <span>${ln}</span></div>`).join("");
+  }
+
+  function addArticleAuthorRow(name = "", degree = "", affil = "") {
+    const wrap = document.getElementById("art-authors-rows");
+    if (!wrap) return;
+    const row = document.createElement("div");
+    row.className = "art-author-row";
+    row.style.cssText = "display:grid; grid-template-columns:1.2fr 1fr 1.2fr auto; gap:6px; align-items:center;";
+    row.innerHTML = `
+      <input class="form-control art-auth-name" placeholder="اسم المؤلف *" value="${String(name).replace(/"/g, "&quot;")}" />
+      <input class="form-control art-auth-degree" placeholder="الدرجة العلمية / الوظيفة" value="${String(degree).replace(/"/g, "&quot;")}" />
+      <input class="form-control art-auth-affil" placeholder="الجامعة / جهة العمل" value="${String(affil).replace(/"/g, "&quot;")}" />
+      <button type="button" class="btn-sm btn-danger" onclick="removeArticleAuthorRow(this)" title="حذف هذا المؤلف">×</button>
+    `;
+    wrap.appendChild(row);
+  }
+
+  function removeArticleAuthorRow(btn) {
+    const wrap = document.getElementById("art-authors-rows");
+    if (!wrap) return;
+    if (wrap.querySelectorAll(".art-author-row").length <= 1) {
+      wrap.querySelectorAll("input").forEach(i => i.value = "");
+      return;
+    }
+    btn.closest(".art-author-row")?.remove();
+  }
+
+  function setArticleAuthorRows(authorsList, fallbackStr) {
+    const wrap = document.getElementById("art-authors-rows");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    if (Array.isArray(authorsList) && authorsList.length) {
+      authorsList.forEach(a => addArticleAuthorRow(a.name || "", a.degree || "", a.affil || ""));
+    } else if (fallbackStr && fallbackStr.trim()) {
+      fallbackStr.split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(line => {
+        addArticleAuthorRow(line, "", "");
+      });
+    } else {
+      addArticleAuthorRow("", "", "");
+    }
+  }
+
+  function collectArticleAuthors() {
+    const rows = Array.from(document.querySelectorAll("#art-authors-rows .art-author-row"));
+    const list = [];
+    rows.forEach(r => {
+      const name = (r.querySelector(".art-auth-name")?.value || "").trim();
+      const degree = (r.querySelector(".art-auth-degree")?.value || "").trim();
+      const affil = (r.querySelector(".art-auth-affil")?.value || "").trim();
+      if (name) list.push({ name, degree, affil });
+    });
+    const formatted = list.map(item => {
+      const meta = [item.degree, item.affil].filter(Boolean).join(" – ");
+      return meta ? `${item.name} (${meta})` : item.name;
+    }).join("\n");
+    return { list, formatted };
+  }
+
   function resetArticleForm() {
     document.getElementById("art-edit-id").value = "";
     document.getElementById("art-title-ar").value = "";
     document.getElementById("art-title-en").value = "";
     document.getElementById("art-authors").value = "";
+    setArticleAuthorRows([], "");
     document.getElementById("art-issue-id").value = "";
     document.getElementById("art-pages").value = "";
     document.getElementById("art-doi").value = "";
@@ -4886,6 +4965,7 @@ function handleIssueCoverUpload(event) {
     document.getElementById("art-title-ar").value = a.titleAr || "";
     document.getElementById("art-title-en").value = a.titleEn || "";
     document.getElementById("art-authors").value = a.authors || "";
+    setArticleAuthorRows(a.authorsList, a.authors || "");
     document.getElementById("art-field").value = a.field || "المحاسبة والمراجعة";
     document.getElementById("art-placement").value = a.placement || "current";
     document.getElementById("art-issue-id").value = a.issueId || "";
@@ -4909,14 +4989,19 @@ function handleIssueCoverUpload(event) {
   async function addPublishedArticle() {
     const editId = document.getElementById("art-edit-id").value;
     const titleAr = document.getElementById("art-title-ar").value.trim();
-    const authors = document.getElementById("art-authors").value.trim();
+    const __authData = collectArticleAuthors();
+    const authors = __authData.formatted;
+    const authorsList = __authData.list;
+    const placement = document.getElementById("art-placement").value;
     const pdf = document.getElementById("art-pdf").value.trim();
-    if (!titleAr || !authors || !pdf) return alert("يرجى تعبئة الحقول المطلوبة (العنوان، المؤلفون، وملف/رابط البحث).");
+    if (!titleAr || !authors) return alert("يرجى تعبئة عنوان البحث بالعربية وأسماء المؤلفين على الأقل.");
+    if (placement !== "online-first" && !pdf) return alert("يرجى إرفاق ملف أو رابط الـ PDF للأبحاث المنشورة في الأعداد (أو اختيار «تحت النشر» لنشره بدون PDF مؤقتاً).");
 
     const payload = {
       titleAr,
       titleEn: document.getElementById("art-title-en").value.trim(),
       authors,
+      authorsList,
       field: document.getElementById("art-field").value,
       placement: document.getElementById("art-placement").value,
       issueId: document.getElementById("art-issue-id").value,
@@ -5073,7 +5158,7 @@ function handleIssueCoverUpload(event) {
       ${DB.articles.map(a => `
         <tr>
           <td>${a.titleAr}</td>
-          <td>${a.authors}</td>
+          <td style="white-space:pre-line;">${a.authors || ""}</td>
           <td>${a.field} (${a.placement})</td>
           <td style="white-space:nowrap;">
             <button class="btn-sm btn-light" onclick="editPublishedArticle('${a.id}')">تعديل</button>
@@ -6371,7 +6456,9 @@ c.showAuthBar = getVal("adm-show-auth-bar", "yes");
     populateIssueSelectInArticleForm();
     setVal("art-title-ar", s.titleAr || s.title || "");
     setVal("art-title-en", s.titleEn || "");
-    setVal("art-authors", s.coauthors ? (s.author + "، " + s.coauthors) : (s.author || ""));
+    const __pRows = [{ name: s.author || "", degree: "", affil: s.affiliation || "" }];
+    if (s.coauthors) s.coauthors.split(/[،,\n]+/).map(x => x.trim()).filter(Boolean).forEach(ca => __pRows.push({ name: ca, degree: "", affil: "" }));
+    setArticleAuthorRows(__pRows, "");
     setVal("art-field", s.field || getActiveFields()[0]);
     setVal("art-keywords", s.keywords || "");
     setVal("art-abstract", s.abstract || "");
