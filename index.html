@@ -1089,6 +1089,16 @@
 
 
   @media (max-width: 720px) { .art-author-row { grid-template-columns: 1fr !important; } }
+
+  /* Added Helpers for Dates Bar, Other Field, Indexing Logos, Draft Badge */
+  .other-field-wrap { display: none; margin-top: 6px; }
+  .other-field-wrap.show { display: block; }
+  .article-dates-bar { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.8rem; color: var(--muted); background: #f8fafc; border: 1px dashed var(--border); padding: 5px 10px; border-radius: 6px; margin: 6px 0 8px; }
+  .indexing-logos-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
+  .idx-logo-card { border: 1px solid var(--border); border-radius: 6px; padding: 6px; text-align: center; background: #fff; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.74rem; font-weight: 700; color: var(--primary); }
+  .idx-logo-card img { max-height: 34px; max-width: 100%; object-fit: contain; }
+  .badge-draft { display: inline-block; background: #fee2e2; color: #991b1b; font-size: 0.76rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+
 </style>
 </head>
 <body>
@@ -1361,14 +1371,16 @@
 <div class="form-grid">
 <div class="form-group">
 <label data-i18n="lblField" for="sub-field">التخصص العلمي *</label>
-<select class="form-control" id="sub-field" required="">
+<select class="form-control" id="sub-field" required="" onchange="toggleOtherField('sub-field','sub-field-other-wrap','sub-field-other')">
 <option data-i18n="optAccounting" value="المحاسبة والمراجعة">المحاسبة والمراجعة</option>
 <option data-i18n="optManagement" value="إدارة الأعمال">إدارة الأعمال</option>
 <option data-i18n="optEconomics" value="الاقتصاد والمالية العامة">الاقتصاد والمالية العامة</option>
 <option data-i18n="optStats" value="الإحصاء وعلم البيانات">الإحصاء وعلم البيانات</option>
 <option data-i18n="optMIS" value="نظم المعلومات وذكاء الأعمال">نظم المعلومات وذكاء الأعمال</option>
 <option data-i18n="optLaw" value="الدراسات القانونية للإدارة والمال">الدراسات القانونية للإدارة والمال</option>
+<option value="أخرى">أخرى</option>
 </select>
+<div class="other-field-wrap" id="sub-field-other-wrap"><input class="form-control" id="sub-field-other" placeholder="اكتب التخصص العلمي المخصص هنا..." type="text"/></div>
 </div>
 <div class="form-group">
 <label data-i18n="lblType" for="sub-type">نوع الورقة البحثية *</label>
@@ -1473,6 +1485,13 @@
 <div class="card">
 <div class="section-title"><span class="title-text"><i aria-hidden="true" class="fa-solid fa-address-card"></i> <span data-i18n="contactPageTitle">بيانات التواصل</span></span></div>
 <div id="disp-contact-details" style="line-height:2;"></div>
+</div>
+</section>
+<!-- CUSTOM PAGE VIEWER -->
+<section class="page-section" id="page-custom-view">
+<div class="card">
+<div class="section-title"><span class="title-text"><i aria-hidden="true" class="fa-solid fa-file-lines"></i> <span id="disp-custom-page-title"></span></span></div>
+<div id="disp-custom-page-body" style="white-space:pre-line; line-height:1.9;"></div>
 </div>
 </section>
 </main>
@@ -1659,6 +1678,18 @@
 </form>
 </div>
 </div>
+<!-- STARTUP POPUP MODAL -->
+<div aria-modal="true" class="modal-backdrop" id="startup-popup-modal" role="dialog">
+<div class="modal-box" style="max-width:540px;">
+<button class="modal-close" onclick="closeModal('startup-popup-modal')">×</button>
+<h3 id="startup-popup-title" style="color:var(--primary); margin-bottom:10px;"></h3>
+<div id="startup-popup-body" style="white-space:pre-line; line-height:1.8; margin-bottom:14px;"></div>
+<div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+<a id="startup-popup-cta" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="display:none; padding:7px 14px; font-size:0.88rem;"></a>
+<button type="button" class="btn btn-light" onclick="closeModal('startup-popup-modal')" style="padding:7px 14px; font-size:0.88rem;">إغلاق</button>
+</div>
+</div>
+</div>
 <!-- ADMIN DASHBOARD MODAL -->
 <div aria-modal="true" class="modal-backdrop" id="admin-modal" role="dialog">
 <div class="modal-box admin-wide">
@@ -1686,6 +1717,7 @@
 <button class="admin-tab-btn" onclick="switchAdminTab('tab-security', this)">9. الشكاوى والأمان</button>
 <button class="admin-tab-btn" onclick="switchAdminTab('tab-firebase', this)">10. المزامنة الحية وFirebase</button>
 <button class="admin-tab-btn" onclick="switchAdminTab('tab-fullcms', this)" style="background:#fef2f2; border-color:#fecdd3; color:#9f1239;">11. التحكم الكامل والتعديل المباشر</button>
+<button class="admin-tab-btn" onclick="switchAdminTab('tab-academic', this)" style="background:#fefcbf; border-color:#d69e2e; color:#744210;">12. الأدوات الأكاديمية والمراسلات</button>
 </div>
 <div class="admin-pane active" id="tab-general">
 <div class="form-grid">
@@ -1748,6 +1780,7 @@
 <div class="form-group" style="margin-bottom:0;"><label for="adm-show-pdf-viewer">زر قراءة البحث (عارض PDF المدمج)</label><select class="form-control" id="adm-show-pdf-viewer"><option value="yes">إظهار</option><option value="no">إخفاء</option></select></div>
 <div class="form-group" style="margin-bottom:0;"><label for="adm-show-abstract-btn">زر عرض الملخص ببطاقات الأبحاث</label><select class="form-control" id="adm-show-abstract-btn"><option value="yes">إظهار</option><option value="no">إخفاء</option></select></div>
 <div class="form-group" style="margin-bottom:0;"><label for="adm-show-cite-box">صندوق الاقتباس المرجعي (How to Cite)</label><select class="form-control" id="adm-show-cite-box"><option value="yes">إظهار</option><option value="no">إخفاء</option></select></div>
+<div class="form-group" style="margin-bottom:0;"><label for="adm-show-metrics">عداد المشاهدات والتحميلات للزوار</label><select class="form-control" id="adm-show-metrics"><option value="no">إخفاء عن الزوار (للإدارة فقط)</option><option value="yes">إظهار للزوار</option></select></div>
 </div>
 </div>
 <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:14px;">
@@ -1783,6 +1816,7 @@
 <div class="form-group"><label for="adm-ed-quick-b-ar">نص زر البطاقة (عربي)</label><input class="form-control" id="adm-ed-quick-b-ar"/></div>
 <div class="form-group"><label for="adm-ed-quick-b-en">نص زر البطاقة (إنجليزي)</label><input class="form-control" dir="ltr" id="adm-ed-quick-b-en"/></div>
 <div class="form-group"><label for="adm-track-prefix">بادئة كود التتبع</label><input class="form-control" dir="ltr" id="adm-track-prefix"/></div>
+<div class="form-group"><label for="adm-doi-prefix">بادئة المعرف الرقمي DOI التلقائية (مثال: https://doi.org/10.21608/ijcsbi.)</label><input class="form-control" dir="ltr" id="adm-doi-prefix" placeholder="https://doi.org/10.xxxx/ijcsbi."/></div>
 <div class="form-group"><label for="adm-layout-compact">تباعد الكتل والمساحات</label><select class="form-control" id="adm-layout-compact"><option value="normal">متوازن (افتراضي)</option><option value="spacious">أوسع قليلاً</option></select></div>
 <div class="form-group"><label for="adm-seo-title-ar">عنوان المتصفح SEO (عربي)</label><input class="form-control" id="adm-seo-title-ar"/></div>
 <div class="form-group"><label for="adm-seo-title-en">SEO Page Title (English)</label><input class="form-control" dir="ltr" id="adm-seo-title-en"/></div>
@@ -1891,6 +1925,10 @@
 <div class="form-group"><label for="adm-ex-decl-en">Mandatory Declarations Examples (English)</label><textarea class="form-control" dir="ltr" id="adm-ex-decl-en" rows="4"></textarea></div>
 </div>
 <details style="margin-top:8px;">
+<summary style="cursor:pointer; font-weight:700; color:var(--primary); font-size:0.9rem;"><i aria-hidden="true" class="fa-solid fa-pen-ruler" style="color:var(--secondary)"></i> تحرير بنود وقواعد النشر بالكامل (كل قسم عربي وإنجليزي — اضغطي للفتح)</summary>
+<div id="adm-guideline-sections-editor" style="margin-top:10px;"></div>
+</details>
+<details style="margin-top:8px;">
 <summary style="cursor:pointer; font-weight:700; color:var(--primary); font-size:0.88rem;">تحرير الصفحة بالكامل (متقدم - اختياري)</summary>
 <div class="form-grid" style="margin-top:8px;">
 <div class="form-group"><label for="adm-guidelines-custom-ar">محتوى صفحة التعليمات الكامل (عربي - اتركه فارغاً للتنسيق المنظم)</label><textarea class="form-control" id="adm-guidelines-custom-ar" rows="5"></textarea></div>
@@ -1932,6 +1970,17 @@
 <button class="btn-sm btn-light" onclick="resetAllI18nOverrides()" type="button">استعادة جميع العناوين الافتراضية</button>
 </div>
 <div id="adm-i18n-editor" style="max-height:220px; overflow-y:auto; background:#fff; border:1px solid var(--border); border-radius:6px; padding:8px;"></div>
+</div>
+<div class="admin-subbox">
+<h4><i aria-hidden="true" class="fa-solid fa-award" style="color:var(--secondary)"></i> شعارات الفهرسة والاعتماد (صور وروابط)</h4>
+<div class="form-grid" style="margin-bottom:8px;">
+<input aria-label="اسم قاعدة الفهرسة (عربي)" class="form-control" id="idxb-name-ar" placeholder="اسم الفهرسة (مثال: بنك المعرفة EKB)"/>
+<input aria-label="Indexing Name (EN)" class="form-control" dir="ltr" id="idxb-name-en" placeholder="Indexing Name (EN)"/>
+<input aria-label="رابط الشعار (صورة)" class="form-control" dir="ltr" id="idxb-img-url" placeholder="رابط صورة الشعار https://..."/>
+<input aria-label="رابط الموقع" class="form-control" dir="ltr" id="idxb-link-url" placeholder="رابط الموقع https://..."/>
+<button class="btn btn-accent" onclick="addIndexingBadgeItem()" type="button">إضافة شعار فهرسة</button>
+</div>
+<div id="adm-indexing-badges-list" style="font-size:0.84rem;"></div>
 </div>
 <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:14px;">
 <h4 style="color:var(--primary); margin-bottom:8px; font-size:0.95rem;">إضافة نموذج / قالب إضافي لمركز القوالب</h4>
@@ -2026,12 +2075,15 @@
 <input aria-label="عنوان البحث بالعربية *" class="form-control" id="art-title-ar" placeholder="عنوان البحث بالعربية *"/>
 <input aria-label="Article Title in English *" class="form-control" dir="ltr" id="art-title-en" placeholder="Article Title in English (اختياري)"/>
 <input id="art-authors" type="hidden"/>
-<select aria-label="art-field" class="form-control" id="art-field"><option>المحاسبة والمراجعة</option><option>إدارة الأعمال</option><option>الاقتصاد والمالية العامة</option><option>الإحصاء وعلم البيانات</option><option>نظم المعلومات وذكاء الأعمال</option><option>الدراسات القانونية للإدارة والمال</option></select>
-<select aria-label="art-placement" class="form-control" id="art-placement"><option value="current">العدد الحالي</option><option value="past">الأعداد السابقة</option><option value="online-first">تحت النشر</option></select>
+<div><select aria-label="art-field" class="form-control" id="art-field" onchange="toggleOtherField('art-field','art-field-other-wrap','art-field-other')"><option>المحاسبة والمراجعة</option><option>إدارة الأعمال</option><option>الاقتصاد والمالية العامة</option><option>الإحصاء وعلم البيانات</option><option>نظم المعلومات وذكاء الأعمال</option><option>الدراسات القانونية للإدارة والمال</option><option value="أخرى">أخرى</option></select><div class="other-field-wrap" id="art-field-other-wrap"><input class="form-control" id="art-field-other" placeholder="اكتب التخصص المخصص للبحث..." type="text"/></div></div>
+<select aria-label="art-placement" class="form-control" id="art-placement"><option value="current">العدد الحالي</option><option value="past">الأعداد السابقة</option><option value="online-first">تحت النشر</option><option value="draft">مسودة / مخفي (Draft)</option></select>
 <select aria-label="العدد التابع له البحث" class="form-control" id="art-issue-id" title="العدد التابع له البحث"></select>
 <input aria-label="الصفحات (مثال: 1-24)" class="form-control" id="art-pages" placeholder="الصفحات (مثال: 1-24)"/>
-<input aria-label="رابط المعرف الرقمي DOI" class="form-control" dir="ltr" id="art-doi" placeholder="رابط المعرف الرقمي DOI"/>
+<div style="display:flex; gap:6px;"><input aria-label="رابط المعرف الرقمي DOI" class="form-control" dir="ltr" id="art-doi" placeholder="رابط المعرف الرقمي DOI" style="flex:1;"/><button type="button" class="btn-sm btn-light" onclick="autoGenerateArtDoi()" title="توليد DOI تلقائي">توليد</button></div>
 <input aria-label="الكلمات المفتاحية" class="form-control" id="art-keywords" placeholder="الكلمات المفتاحية"/>
+<div><label style="font-size:0.76rem;color:var(--muted);display:block;margin-bottom:2px;">تاريخ الاستلام (اختياري)</label><input aria-label="تاريخ الاستلام" class="form-control" dir="ltr" id="art-received-date" type="date"/></div>
+<div><label style="font-size:0.76rem;color:var(--muted);display:block;margin-bottom:2px;">تاريخ القبول (اختياري)</label><input aria-label="تاريخ القبول" class="form-control" dir="ltr" id="art-accepted-date" type="date"/></div>
+<div><label style="font-size:0.76rem;color:var(--muted);display:block;margin-bottom:2px;">تاريخ النشر (اختياري)</label><input aria-label="تاريخ النشر" class="form-control" dir="ltr" id="art-pub-date" type="date"/></div>
 <div>
 <input accept="application/pdf" aria-label="حقل إدخال" class="form-control" onchange="handlePdfFileUpload(event, 'art-pdf')" style="margin-bottom:6px;" type="file"/>
 <input aria-label="رابط ملف البحث PDF (Drive / GitHub / رفع مباشر) *" class="form-control" dir="ltr" id="art-pdf" placeholder="رابط ملف البحث PDF (اختياري لأبحاث تحت النشر)"/>
@@ -2053,6 +2105,7 @@
 <button class="btn btn-light" onclick="resetArticleForm()" type="button">إلغاء / بحث جديد</button>
 </div>
 </div>
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;"><strong style="color:var(--primary); font-size:0.9rem;">قائمة الأبحاث (استخدمي الأسهم ↑ ↓ لإعادة الترتيب، أو زر النقل السريع)</strong><button type="button" class="btn-sm btn-success" onclick="exportArticlesCSV()"><i aria-hidden="true" class="fa-solid fa-file-excel"></i> تصدير الأبحاث Excel (CSV)</button></div>
 <div class="table-wrap" id="adm-articles-table"></div>
 </div>
 <div class="admin-pane" id="tab-submissions">
@@ -2076,7 +2129,7 @@
 <input aria-label="الهاتف / واتساب" class="form-control" dir="ltr" id="msub-phone" placeholder="الهاتف / واتساب"/>
 <input aria-label="عنوان البحث بالعربية *" class="form-control" id="msub-title-ar" placeholder="عنوان البحث بالعربية *"/>
 <input aria-label="Title in English" class="form-control" dir="ltr" id="msub-title-en" placeholder="Title in English"/>
-<select aria-label="msub-field" class="form-control" id="msub-field"></select>
+<div><select aria-label="msub-field" class="form-control" id="msub-field" onchange="toggleOtherField('msub-field','msub-field-other-wrap','msub-field-other')"></select><div class="other-field-wrap" id="msub-field-other-wrap"><input class="form-control" id="msub-field-other" placeholder="اكتب التخصص المخصص..." type="text"/></div></div>
 <input aria-label="رابط ملف البحث (اختياري)" class="form-control" dir="ltr" id="msub-url" placeholder="رابط ملف البحث (اختياري)"/>
 <button class="btn btn-primary" onclick="addManualEmailSubmission()" type="button">حفظ وإصدار كود تتبع</button>
 </div>
@@ -2091,6 +2144,7 @@
 <option value="editor">طلبات التحرير فقط</option>
 </select>
 <button class="btn-sm btn-accent" onclick="loadFirebaseRecordsForAdmin()" type="button"><i aria-hidden="true" class="fa-solid fa-rotate"></i> تحديث من Firebase</button>
+<button class="btn-sm btn-success" onclick="exportJoinRequestsCSV()" type="button"><i aria-hidden="true" class="fa-solid fa-file-excel"></i> تصدير الطلبات Excel (CSV)</button>
 </div>
 <div class="table-wrap" id="adm-join-table"></div>
 </div>
@@ -2099,6 +2153,16 @@
 <div class="table-wrap" id="adm-subs-table"></div>
 </div>
 <div class="admin-pane" id="tab-security">
+<div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:14px;">
+<strong style="color:var(--primary); display:block; margin-bottom:6px; font-size:0.9rem;"><i aria-hidden="true" class="fa-solid fa-shield-halved" style="color:var(--secondary)"></i> خيارات الاستعادة الجزئية الآمنة (حدّدي الأقسام التي تريدين استعادتها فقط من ملف JSON):</strong>
+<div style="display:flex; gap:14px; flex-wrap:wrap; font-size:0.86rem; font-weight:700;">
+<label><input checked="" id="rst-chk-cms" type="checkbox"/> الإعدادات والنصوص (CMS)</label>
+<label><input checked="" id="rst-chk-board" type="checkbox"/> هيئة التحرير (Board)</label>
+<label><input id="rst-chk-issues" type="checkbox"/> الأعداد (Issues)</label>
+<label><input id="rst-chk-articles" type="checkbox"/> الأبحاث المنشورة (Articles)</label>
+<label><input id="rst-chk-other" type="checkbox"/> السجلات الأخرى (الشكاوى/المشتركين)</label>
+</div>
+</div>
 <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
 <button class="btn btn-primary" onclick="downloadFullBackup()"><i aria-hidden="true" class="fa-solid fa-download"></i> تنزيل نسخة احتياطية كاملة</button>
 <label class="btn btn-success" style="cursor:pointer;"><i aria-hidden="true" class="fa-solid fa-upload"></i> استعادة نسخة احتياطية (JSON)<input accept="application/json" onchange="restoreFullBackup(event)" style="display:none;" type="file"/></label>
@@ -2197,6 +2261,30 @@ service cloud.firestore {
 </div>
 </div>
 <div class="admin-subbox">
+<h4><i aria-hidden="true" class="fa-solid fa-window-restore" style="color:var(--secondary)"></i> النافذة الترحيبية / الإعلان المنبثق عند دخول الزائر (Startup Popup)</h4>
+<div class="form-grid">
+<div class="form-group"><label for="cms-popup-active">تفعيل النافذة المنبثقة (تظهر مرة واحدة بالجلسة)</label><select class="form-control" id="cms-popup-active"><option value="no">مغلق</option><option value="yes">مفعّل</option></select></div>
+<div class="form-group"><label for="cms-popup-url">رابط الزر (اختياري)</label><input class="form-control" dir="ltr" id="cms-popup-url" placeholder="https://... أو #submit"/></div>
+<div class="form-group"><label for="cms-popup-title-ar">عنوان النافذة (عربي)</label><input class="form-control" id="cms-popup-title-ar"/></div>
+<div class="form-group"><label for="cms-popup-title-en">Popup Title (EN)</label><input class="form-control" dir="ltr" id="cms-popup-title-en"/></div>
+<div class="form-group"><label for="cms-popup-body-ar">محتوى النافذة (عربي)</label><textarea class="form-control" id="cms-popup-body-ar" rows="2"></textarea></div>
+<div class="form-group"><label for="cms-popup-body-en">Popup Body (EN)</label><textarea class="form-control" dir="ltr" id="cms-popup-body-en" rows="2"></textarea></div>
+<div class="form-group"><label for="cms-popup-btn-ar">نص الزر (عربي)</label><input class="form-control" id="cms-popup-btn-ar" placeholder="التفاصيل"/></div>
+<div class="form-group"><label for="cms-popup-btn-en">Button Label (EN)</label><input class="form-control" dir="ltr" id="cms-popup-btn-en" placeholder="Details"/></div>
+</div>
+</div>
+<div class="admin-subbox">
+<h4><i aria-hidden="true" class="fa-solid fa-file-circle-plus" style="color:var(--secondary)"></i> منشئ الصفحات المستقلة (تظهر في القائمة العلوية كصفحة كاملة داخل الموقع)</h4>
+<div class="form-grid" style="margin-bottom:8px;">
+<input aria-label="عنوان الصفحة بالعربية *" class="form-control" id="cpage-title-ar" placeholder="عنوان الصفحة بالعربية *"/>
+<input aria-label="Page Title (EN)" class="form-control" dir="ltr" id="cpage-title-en" placeholder="Page Title (EN)"/>
+<textarea aria-label="محتوى الصفحة بالعربية *" class="form-control" id="cpage-body-ar" placeholder="محتوى الصفحة بالعربية *" rows="2"></textarea>
+<textarea aria-label="Page Content (EN)" class="form-control" dir="ltr" id="cpage-body-en" placeholder="Page Content (EN)" rows="2"></textarea>
+</div>
+<button class="btn btn-accent" onclick="addStandaloneCustomPage()" type="button"><i aria-hidden="true" class="fa-solid fa-plus"></i> إنشاء صفحة مستقلة وإضافتها للقائمة</button>
+<div id="adm-standalone-pages-list" style="margin-top:8px; font-size:0.85rem;"></div>
+</div>
+<div class="admin-subbox">
 <h4><i aria-hidden="true" class="fa-solid fa-square-plus" style="color:var(--secondary)"></i> منشئ الأقسام والبطاقات المخصصة (أضيفي بطاقة لأي صفحة)</h4>
 <div class="form-grid" style="margin-bottom:8px;">
 <select aria-label="ccard-page" class="form-control" id="ccard-page">
@@ -2262,6 +2350,55 @@ service cloud.firestore {
 </div>
 </div>
 <button class="btn btn-success" onclick="saveFullCmsTab()" style="width:100%; padding:12px; font-size:1rem;" type="button"><i aria-hidden="true" class="fa-solid fa-cloud-arrow-up"></i> حفظ وتطبيق جميع إعدادات التحكم الكامل فوراً على Firebase</button>
+</div>
+<div class="admin-pane" id="tab-academic">
+<div class="admin-subbox">
+<h4><i aria-hidden="true" class="fa-solid fa-file-signature" style="color:var(--secondary)"></i> 1. مولد خطاب قبول النشر الرسمي (Acceptance Letter – PDF / طباعة)</h4>
+<div class="form-grid">
+<div class="form-group"><label for="acc-lang">لغة الخطاب</label><select class="form-control" id="acc-lang"><option value="ar">العربية</option><option value="en">English</option></select></div>
+<div class="form-group"><label for="acc-date">تاريخ الإصدار</label><input class="form-control" dir="ltr" id="acc-date" type="date"/></div>
+<div class="form-group"><label for="acc-author">اسم الباحث / الباحثين *</label><input class="form-control" id="acc-author"/></div>
+<div class="form-group"><label for="acc-affil">الجهة / الجامعة</label><input class="form-control" id="acc-affil"/></div>
+<div class="form-group"><label for="acc-title">عنوان البحث المقبول *</label><input class="form-control" id="acc-title"/></div>
+<div class="form-group"><label for="acc-field">التخصص</label><input class="form-control" id="acc-field"/></div>
+<div class="form-group"><label for="acc-code">كود التتبع / المرجع</label><input class="form-control" dir="ltr" id="acc-code"/></div>
+<div class="form-group"><label for="acc-issue">العدد المقرر للنشر</label><input class="form-control" id="acc-issue" placeholder="المجلد الأول – العدد الأول (يناير 2027)"/></div>
+</div>
+<button class="btn btn-primary" onclick="generateAcceptanceLetter()" type="button"><i aria-hidden="true" class="fa-solid fa-print"></i> إصدار وطباعة / حفظ PDF خطاب القبول</button>
+</div>
+<div class="admin-subbox">
+<h4><i aria-hidden="true" class="fa-solid fa-award" style="color:var(--secondary)"></i> 2. مولد شهادة التحكيم العلمي (Reviewer Certificate – PDF / طباعة)</h4>
+<div class="form-grid">
+<div class="form-group"><label for="cert-lang">لغة الشهادة</label><select class="form-control" id="cert-lang"><option value="ar">العربية</option><option value="en">English</option></select></div>
+<div class="form-group"><label for="cert-date">تاريخ الإصدار</label><input class="form-control" dir="ltr" id="cert-date" type="date"/></div>
+<div class="form-group"><label for="cert-name">اسم المحكم *</label><input class="form-control" id="cert-name"/></div>
+<div class="form-group"><label for="cert-affil">الدرجة العلمية والجامعة</label><input class="form-control" id="cert-affil"/></div>
+<div class="form-group"><label for="cert-title">عنوان البحث المُحكّم *</label><input class="form-control" id="cert-title"/></div>
+</div>
+<button class="btn btn-success" onclick="generateReviewerCertificate()" type="button"><i aria-hidden="true" class="fa-solid fa-certificate"></i> إصدار وطباعة / حفظ PDF شهادة التحكيم</button>
+</div>
+<div class="admin-subbox">
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+<h4 style="margin-bottom:0;"><i aria-hidden="true" class="fa-solid fa-user-secret" style="color:var(--secondary)"></i> 3. دليل المحكمين السري (خاص بالإدارة فقط – مخفي عن الزوار)</h4>
+<button class="btn-sm btn-success" onclick="exportReviewersCSV()" type="button"><i aria-hidden="true" class="fa-solid fa-file-excel"></i> تصدير الدليل Excel (CSV)</button>
+</div>
+<div class="form-grid">
+<input aria-label="اسم المحكم *" class="form-control" id="rev-name" placeholder="اسم المحكم والدرجة العلمية *"/>
+<input aria-label="الجامعة / الجهة" class="form-control" id="rev-affil" placeholder="الجامعة / الجهة"/>
+<input aria-label="التخصص الدقيق *" class="form-control" id="rev-spec" placeholder="التخصص الدقيق *"/>
+<input aria-label="البريد الإلكتروني" class="form-control" dir="ltr" id="rev-email" placeholder="البريد الإلكتروني"/>
+<input aria-label="الهاتف / واتساب" class="form-control" dir="ltr" id="rev-phone" placeholder="الهاتف / واتساب"/>
+<button class="btn btn-primary" onclick="addReviewerToDirectory()" type="button"><i aria-hidden="true" class="fa-solid fa-plus"></i> إضافة لدليل المحكمين</button>
+</div>
+<input aria-label="بحث في المحكمين..." class="form-control" id="rev-search" oninput="renderReviewersDirectory()" placeholder="ابحث في دليل المحكمين بالاسم أو التخصص..." style="margin:10px 0;"/>
+<div class="table-wrap" id="adm-reviewers-table"></div>
+</div>
+<div class="admin-subbox">
+<h4><i aria-hidden="true" class="fa-solid fa-envelope-open-text" style="color:var(--secondary)"></i> 4. قوالب الردود السريعة (بريد إلكتروني وواتساب)</h4>
+<p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">المتغيرات المتاحة: <code>{name}</code>، <code>{title}</code>، <code>{code}</code>، <code>{status}</code> — تُستخدم تلقائياً في أزرار المراسلة بتبويب 6 و7.</p>
+<div id="adm-msg-templates-editor"></div>
+<button class="btn btn-success" onclick="saveMsgTemplates()" type="button"><i aria-hidden="true" class="fa-solid fa-floppy-disk"></i> حفظ قوالب المراسلات</button>
+</div>
 </div>
 </div>
 </div>
@@ -2505,7 +2642,8 @@ Authors are notified of the peer-review decision within a maximum period of thre
       "الاقتصاد والمالية العامة",
       "الإحصاء وعلم البيانات",
       "نظم المعلومات وذكاء الأعمال",
-      "الدراسات القانونية للإدارة والمال"
+      "الدراسات القانونية للإدارة والمال",
+      "أخرى"
     ],
     domains: null,
     guidelinesNoticeAr: "",
@@ -2595,8 +2733,7 @@ showAuthBar: "yes",
     // نواب رئيس التحرير
     { id: 2, group: "نواب رئيس التحرير", name: "أ.م.د / إسلام محمد عبد الحميد", nameEn: "Assoc. Prof. Dr. Islam Mohamed Abdel-Hamid", affil: "المعهد العالي للإدارة والمحاسبة بسوهاج – مصر", affilEn: "Higher Institute for Management and Accounting in Sohag – Egypt" },
     { id: 3, group: "نواب رئيس التحرير", name: "د / محمد محمد جمعة", nameEn: "Dr. Mohamed Mohamed Gomaa", affil: "المعهد العالي للإدارة والمحاسبة بسوهاج – مصر", affilEn: "Higher Institute for Management and Accounting in Sohag – Egypt" },
-    { id: 4, group: "نواب رئيس التحرير", name: "د / مصطفى محمود الجمل", nameEn: "Dr. Mostafa Mahmoud El-Gamal", affil: "المعهد العالي للإدارة والمحاسبة بسوهاج – مصر", affilEn: "Higher Institute for Management and Accounting in Sohag – Egypt" },
-    // المحاسبة والمراجعة
+        // المحاسبة والمراجعة
     { id: 5, group: "المحاسبة والمراجعة", name: "أ.د / محمد سامي راضي", nameEn: "Prof. Dr. Mohamed Samy Rady", affil: "كلية التجارة – جامعة طنطا – مصر", affilEn: "Faculty of Commerce – Tanta University – Egypt" },
     { id: 6, group: "المحاسبة والمراجعة", name: "أ.د / رضا إبراهيم عبد القادر صالح", nameEn: "Prof. Dr. Reda Ibrahim Abdel-Kader Saleh", affil: "كلية التجارة – جامعة كفر الشيخ – مصر", affilEn: "Faculty of Commerce – Kafrelsheikh University – Egypt" },
     { id: 7, group: "المحاسبة والمراجعة", name: "أ.د / ياسر محمد السيد عبد العزيز سمرة", nameEn: "Prof. Dr. Yasser Mohamed El-Sayed Abdel-Aziz Samra", affil: "أكاديمية السادات للعلوم الإدارية – مصر", affilEn: "Sadat Academy for Management Sciences – Egypt" },
@@ -2627,6 +2764,7 @@ showAuthBar: "yes",
     { id: 31, group: "إدارة الأعمال", name: "أ.د / سعد الدين خالد", nameEn: "Prof. Dr. Saad El-Din Khaled", affil: "كلية إدارة الأعمال – جامعة مينيسوتا الإسلامية – أمريكا", affilEn: "College of Business Administration – Islamic University of Minnesota – USA" },
     { id: 32, group: "إدارة الأعمال", name: "أ.د / هاشم فوزي دباس محل النجادي العبادي", nameEn: "Prof. Dr. Hashem Fawzi Dabbas Mahal Al-Najadi Al-Abadi", affil: "كلية الإدارة والاقتصاد – جامعة الكوفة – العراق", affilEn: "College of Administration and Economics – University of Kufa – Iraq" },
     // الاقتصاد والمالية العامة
+    { id: 1797061513922, group: "الاقتصاد والمالية العامة", name: "د / مصطفى محمود الجمل", nameEn: "Dr. Mostafa Mahmoud Elgamal", affil: "المعهد العالي للإدارة والمحاسبة بسوهاج – مصر", affilEn: "Higher Institute for Management and Accounting in Sohag – Egypt" },
     { id: 33, group: "الاقتصاد والمالية العامة", name: "أ.د / بوعلام عمار شبيرة", nameEn: "Prof. Dr. Boualem Ammar Chebira", affil: "جامعة باجي مختار – عنابة – الجزائر", affilEn: "Badji Mokhtar University – Annaba – Algeria" },
     { id: 34, group: "الاقتصاد والمالية العامة", name: "أ.د / صالحي فتيحة", nameEn: "Prof. Dr. Salhi Fatiha", affil: "جامعة باجي مختار – عنابة – الجزائر", affilEn: "Badji Mokhtar University – Annaba – Algeria" },
     { id: 35, group: "الاقتصاد والمالية العامة", name: "أ.د / محمود عبد الرازق", nameEn: "Prof. Dr. Mahmoud Abdel-Razek", affil: "كلية التجارة – جامعة قنا – مصر", affilEn: "Faculty of Commerce – Qena University – Egypt" },
@@ -7298,6 +7436,1030 @@ c.showAuthBar = getVal("adm-show-auth-bar", "yes");
       applyFullCmsRuntime();
     };
   }
+
+
+  // =========================================================================
+  // ENHANCEMENTS MODULE (Specializations "أخرى", Reordering, Scholarly Dates,
+  // Drafts, Direct Links, DOI Prefix, Metrics, Editable Guidelines, Startup Popup,
+  // Custom Pages, Indexing Logos, Partial Restore, CSV Exports, Tab 12 Academic Tools)
+  // =========================================================================
+
+  const DEFAULT_GUIDELINE_BLOCKS = [
+    {
+      id: "general",
+      titleAr: "أ. قواعد عامة حول النشر بالمجلة",
+      titleEn: "A. General Publication Rules",
+      itemsAr: "الالتزام بالقواعد الخاصة بالنشر بالمجلة من حيث الشكل والمضمون.\nيتعهد الباحث بعدم نشر ما يتم تقديمه للمجلة في أي مكان آخر، وعدم تقديمه لأي جهة أخرى طالما لم يصله قرار المجلة بشأن النشر من عدمه.\nالأبحاث المرفوضة من قبل المجلة لا يتم قبولها إلا إذا تمت إضافات جوهرية تغطي الجوانب التي تم رفض البحث بسببها.\nتحري الأمانة والدقة والالتزام بقواعد النشر والملكية الفكرية وقواعد التوثيق عند النقل أو الاقتباس.\nتحري الدقة في البيانات الواردة بالبحث وتحليلها بحيادية وعدم التحيز للنتائج، مع مراعاة الأصالة والمنهجية العلمية وسلامة اللغة.\nلهيئة تحرير المجلة كامل الحق في رفض البحث دون الرجوع للمحكمين إذا رأى رئيس التحرير عدم مناسبة الموضوع أو بناء الفرضيات أو أسلوب الكتابة أو لأسباب فنية أخرى.\nإذا انتقل البحث للتحكيم، يلتزم رئيس التحرير بإفادة مقدم البحث بنتيجة التحكيم دون ذكر أسماء المحكمين، ويجب على الباحثين الالتزام بتعليقات المحكمين لإتمام النشر.\nيُعد البحث في حكم المنسحب إذا تأخر الباحث في إجراء التعديلات المطلوبة عن مدة ثلاثة أسابيع، ويمكن طلب تمديد لمدة لا تزيد عن أسبوعين بشرط موافقة رئيس التحرير.\nترتيب نشر البحوث بكل عدد يخضع لعملية التصميم الفني فقط دون أي اعتبار آخر، ولا يحق لأي جهة استخدام بحوث منشورة لأغراض تجارية دون موافقة خطية من رئيس هيئة التحرير.\nتتم عملية استقبال البحوث ونشرها بصورة إلكترونية، وألا يتجاوز عدد صفحات البحث خمسين صفحة.\nيُرفق مع البحث ملخص باللغة العربية إذا كُتب البحث باللغة الإنجليزية والعكس صحيح، بما لا يتجاوز 250 كلمة.",
+      itemsEn: "Manuscripts must strictly comply with the journal's formatting and content guidelines.\nAuthors guarantee that the submitted work has not been published elsewhere and is not under consideration by any other journal.\nPreviously rejected manuscripts will not be reconsidered unless substantial additions address all grounds for rejection.\nAuthors must uphold academic integrity, intellectual property rights, and proper citation rules.\nResearch data must be accurate and analyzed objectively without bias.\nThe Editorial Board reserves the right to reject a manuscript without external peer review if deemed unsuitable.\nAuthors must submit required revisions within three weeks (a two-week extension may be approved by the Editor-in-Chief).\nAll submissions are handled electronically and must not exceed 50 pages.\nInclude an Arabic abstract (max 250 words) for English papers and vice versa."
+    },
+    {
+      id: "types",
+      titleAr: "ب. أنواع الأوراق البحثية",
+      titleEn: "B. Types of Research Papers",
+      itemsAr: "1. الأوراق البحثية الأصلية: العنوان، المؤلفون، جهة الانتساب، الكلمات المفتاحية، الملخص، الاختصارات، المقدمة، المواد والأساليب، النتائج، المناقشة، الشكر والتقدير، البيانات والإقرارات، المراجع، الجداول، الأشكال.\n2. الأوراق الاستعراضية: العنوان، المؤلفون، جهة الانتساب، الكلمات المفتاحية، الملخص، الاختصارات، النص الرئيسي، الشكر والتقدير، البيانات والإقرارات، المراجع، الجداول، الأشكال.\n3. أوراق التحليل: أوراق قصيرة تتناول وجهة نظر حول مجال بحثي محدد أو تناقش الأبحاث الجارية والتطورات الجديدة.",
+      itemsEn: "1. Original Research Articles: Title, Authors, Affiliations, Keywords, Abstract, Abbreviations, Introduction, Materials & Methods, Results, Discussion, Acknowledgments, Declarations, References, Tables, Figures.\n2. Review Articles: Title, Authors, Affiliations, Keywords, Abstract, Abbreviations, Main Text, Acknowledgments, Declarations, References, Tables, Figures.\n3. Analytical / Short Papers: Concise scholarly perspectives on a specific research field or emerging developments."
+    },
+    {
+      id: "formatting",
+      titleAr: "ت – خ. التنسيق الفني وصفحة العنوان والملخص",
+      titleEn: "C. Technical Formatting, Title Page & Abstract",
+      itemsAr: "تفعيل ترقيم الأسطر والصفحات تلقائياً في ملف الوورد، مع ضبط المسافة بين الأسطر على واحد ونصف.\nتقديم المخطوطات بصيغة ملف وورد بخط عادي وبسيط (حجم 14 للغة العربية و12 للغة الإنجليزية).\nملخص يتراوح بين 150 و250 كلمة خالٍ من الاختصارات غير المعرّفة، مع 4 إلى 6 كلمات مفتاحية للفهرسة.\nصفحة العنوان تتضمن العنوان الموجز، أسماء المؤلفين، الانتماءات، وبريد المؤلف المسؤول. يمكن استخدام أدوات الذكاء الاصطناعي للتحرير اللغوي فقط.\nالاختصارات تُعرّف عند ذكرها لأول مرة، والحواشي السفلية تُرقّم تسلسلياً، ويُدرج الشكر والتقدير وبيان مساهمة المؤلفين.",
+      itemsEn: "Enable automatic line and page numbering in MS Word with 1.5 line spacing.\nUse standard clean fonts (size 14 for Arabic, 12 for English).\nProvide a 150–250 word abstract and 4–6 keywords.\nInclude concise title, authors, affiliations, and corresponding email. AI tools are permitted for language editing only.\nDefine abbreviations at first mention and number footnotes sequentially."
+    },
+    {
+      id: "refs",
+      titleAr: "ضوابط إعداد قائمة المراجع",
+      titleEn: "Reference List Guidelines",
+      itemsAr: "تقتصر القائمة على الأعمال المذكورة في النص والتي نُشرت بالفعل فقط.\nتُرتب القائمة أبجدياً حسب اسم عائلة المؤلف الأول لكل عمل.\nلمؤلف واحد: حسب اسم المؤلف ثم الترتيب الزمني. ولمؤلفين: المؤلف ثم المشارك ثم الترتيب الزمني. ولأكثر من مؤلفين: المؤلف الأول ثم الترتيب الزمني.\nإدراج المعرف الرقمي للبحث DOI كرابط كامل في قائمة المراجع دائماً.",
+      itemsEn: "Include only published works explicitly cited in the text.\nArrange references alphabetically by the first author's surname.\nSort chronologically for multiple works by the same author(s).\nAlways include the full DOI URL whenever available."
+    },
+    {
+      id: "tables",
+      titleAr: "الجداول والأشكال وآلية إرسال الملفات",
+      titleEn: "Tables, Figures & File Submission Structure",
+      itemsAr: "تُرقّم جميع الجداول بالأرقام المتسلسلة ويُشار إليها في النص بالترتيب، مع عنوان شارح وذكر المصدر الأصلي لأي مادة منشورة سابقاً.\nتُقدّم جميع الأشكال والرسوم التوضيحية إلكترونياً بجودة عالية مع تحديد برنامج الرسومات المستخدم.\nتُرسل البحوث إلكترونياً مقسمة إلى: ملف للنص، ملف للجداول، ملف للأشكال، وملف رابع باسم (ملف زائد) للبيانات الإضافية إن وجدت.",
+      itemsEn: "Number all tables sequentially with descriptive captions and credit original sources.\nSubmit high-resolution figures specifying the graphics software used.\nSeparate submissions into: Main Text File, Tables File, Figures File, and Supplementary File (if applicable)."
+    }
+  ];
+
+  const DEFAULT_MSG_TEMPLATES = {
+    receipt: {
+      label: "تأكيد استلام البحث",
+      subject: "تأكيد استلام بحثكم – {code}",
+      body: "الأستاذ/ة الفاضل/ة {name}،\nتحية طيبة وبعد،\nنؤكد لكم استلام بحثكم بعنوان: \"{title}\"، وقد تم تسجيله برقم تتبع: {code}.\nالحالة الحالية: {status}.\nمع خالص التقدير،\nهيئة تحرير المجلة الدولية للعلوم التجارية وذكاء الأعمال (IJCSBI)"
+    },
+    minor: {
+      label: "طلب تعديلات طفيفة (Minor Revision)",
+      subject: "نتيجة التحكيم (تعديلات طفيفة) – {code}",
+      body: "الأستاذ/ة الفاضل/ة {name}،\nتحية طيبة وبعد،\nنفيدكم بأن بحثكم بعنوان: \"{title}\" (رقم: {code}) قد حصل على قرار: مقبول بتعديلات طفيفة.\nيرجى إجراء التعديلات المطلوبة وإعادة إرسال النسخة المعدلة خلال المدة المحددة.\nمع خالص التحية،\nهيئة تحرير IJCSBI"
+    },
+    major: {
+      label: "طلب تعديلات جوهرية (Major Revision)",
+      subject: "نتيجة التحكيم (تعديلات جوهرية) – {code}",
+      body: "الأستاذ/ة الفاضل/ة {name}،\nتحية طيبة وبعد،\nنفيدكم بأن بحثكم بعنوان: \"{title}\" (رقم: {code}) يتطلب تعديلات جوهرية وفق تقرير المحكمين.\nيرجى موافاتنا بالنسخة المعدلة وجدول الرد على الملاحظات خلال 3 أسابيع.\nمع خالص التحية،\nهيئة تحرير IJCSBI"
+    },
+    accept: {
+      label: "قبول نهائي للنشر (Acceptance)",
+      subject: "قبول نهائي للنشر – {code}",
+      body: "الأستاذ/ة الفاضل/ة {name}،\nيسعدنا إبلاغكم بالقبول النهائي لنشر بحثكم بعنوان: \"{title}\" (رقم: {code}) في المجلة الدولية للعلوم التجارية وذكاء الأعمال (IJCSBI).\nمع أطيب التمنيات بالتوفيق،\nهيئة تحرير IJCSBI"
+    },
+    reject: {
+      label: "اعتذار عن النشر (Rejection)",
+      subject: "قرار هيئة التحرير بشأن البحث – {code}",
+      body: "الأستاذ/ة الفاضل/ة {name}،\nنشكركم على اهتمامكم بالنشر في مجلتنا. بعد المراجعة العلمية لبحثكم بعنوان: \"{title}\" (رقم: {code})، نعتذر عن عدم إمكانية قبوله للنشر حالياً.\nنتمنى لكم كل التوفيق،\nهيئة تحرير IJCSBI"
+    },
+    joinReply: {
+      label: "الرد على طلب انضمام (محكم / محرر)",
+      subject: "بشأن طلب الانضمام للمجلة الدولية للعلوم التجارية وذكاء الأعمال (IJCSBI)",
+      body: "الأستاذ/ة الدكتور/ة {name}،\nتحية علمية طيبة،\nنشكر لسيادتكم تقديم طلب الانضمام إلى المجلة الدولية للعلوم التجارية وذكاء الأعمال (IJCSBI) في تخصص ({title}).\nيسعدنا التواصل معكم لاستكمال إجراءات الانضمام.\nمع خالص التقدير والاحترام،\nهيئة تحرير IJCSBI"
+    }
+  };
+
+  // --- 1. Specializations ("أخرى" + Custom Input) ---
+  function toggleOtherField(selId, wrapId, inputId) {
+    const sel = document.getElementById(selId);
+    const wrap = document.getElementById(wrapId);
+    const inp = document.getElementById(inputId);
+    if (!sel || !wrap || !inp) return;
+    if (sel.value === "أخرى") {
+      wrap.classList.add("show");
+      inp.required = (selId === "sub-field");
+      inp.focus();
+    } else {
+      wrap.classList.remove("show");
+      inp.required = false;
+      inp.value = "";
+    }
+  }
+
+  function resolveFieldVal(selId, inputId) {
+    const sel = document.getElementById(selId);
+    const inp = document.getElementById(inputId);
+    if (!sel) return "";
+    if (sel.value === "أخرى" && inp && inp.value.trim()) return inp.value.trim();
+    return sel.value;
+  }
+
+  const __origGetActiveFields = getActiveFields;
+  getActiveFields = function() {
+    const arr = __origGetActiveFields().slice();
+    if (!arr.includes("أخرى")) arr.push("أخرى");
+    return arr;
+  };
+
+  // Patch handleResearchSubmit to resolve custom "أخرى" field
+  const __origHandleResearchSubmit = handleResearchSubmit;
+  handleResearchSubmit = async function(e) {
+    const sel = document.getElementById("sub-field");
+    const otherInp = document.getElementById("sub-field-other");
+    if (sel && sel.value === "أخرى" && otherInp && otherInp.value.trim()) {
+      const customVal = otherInp.value.trim();
+      const opt = document.createElement("option");
+      opt.value = customVal; opt.textContent = customVal; opt.dataset.tempOther = "1";
+      sel.appendChild(opt);
+      sel.value = customVal;
+      try { await __origHandleResearchSubmit(e); } finally {
+        sel.querySelectorAll('option[data-temp-other="1"]').forEach(o => o.remove());
+        toggleOtherField("sub-field", "sub-field-other-wrap", "sub-field-other");
+      }
+      return;
+    }
+    return __origHandleResearchSubmit(e);
+  };
+
+  // Patch addManualEmailSubmission to resolve custom "أخرى" field
+  const __origAddManualEmailSubmission = addManualEmailSubmission;
+  addManualEmailSubmission = async function() {
+    const sel = document.getElementById("msub-field");
+    const otherInp = document.getElementById("msub-field-other");
+    if (sel && sel.value === "أخرى" && otherInp && otherInp.value.trim()) {
+      const customVal = otherInp.value.trim();
+      const opt = document.createElement("option");
+      opt.value = customVal; opt.textContent = customVal; opt.dataset.tempOther = "1";
+      sel.appendChild(opt);
+      sel.value = customVal;
+      try { await __origAddManualEmailSubmission(); } finally {
+        sel.querySelectorAll('option[data-temp-other="1"]').forEach(o => o.remove());
+        toggleOtherField("msub-field", "msub-field-other-wrap", "msub-field-other");
+      }
+      return;
+    }
+    return __origAddManualEmailSubmission();
+  };
+
+  // --- 2. Articles: Drafts, Scholarly Dates, Direct Link, DOI Auto, Views/Downloads, Reordering & Quick Move ---
+  function autoGenerateArtDoi() {
+    const prefix = (DB.cms.doiPrefix || "https://doi.org/10.21608/ijcsbi.").trim();
+    const yr = new Date().getFullYear();
+    const seq = String((DB.articles || []).length + 1).padStart(3, "0");
+    setVal("art-doi", prefix + yr + "." + seq);
+  }
+
+  function incrementArticleMetric(id, metric) {
+    const a = DB.articles.find(x => String(x.id) === String(id));
+    if (!a) return;
+    a[metric] = (parseInt(a[metric] || 0, 10) || 0) + 1;
+    clearTimeout(window.__artMetricTimer);
+    window.__artMetricTimer = setTimeout(() => { saveDB("articles"); }, 2500);
+  }
+
+  function copyArticleDirectLink(id) {
+    const isAr = currentLang === "ar";
+    const url = window.location.origin + window.location.pathname + "?article=" + encodeURIComponent(id);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => showLiveSyncToast(isAr ? "تم نسخ الرابط المباشر للبحث ✓" : "Direct article link copied ✓", "ok"));
+    } else {
+      prompt(isAr ? "انسخ الرابط المباشر للبحث:" : "Copy Direct Link:", url);
+    }
+  }
+
+  // Override articleCardHTML to include scholarly dates, optional metrics, and Copy Direct Link button
+  articleCardHTML = function(a) {
+    const isAr = currentLang === "ar";
+    const absText = isAr ? (a.abstract || a.abstractEn || "") : (a.abstractEn || a.abstract || "");
+    const pdfHref = formatDownloadUrl(a.pdf);
+    const showAbs = (DB.cms.showAbstractBtn !== "no");
+    const showViewer = (DB.cms.showPdfViewerBtn !== "no");
+    const showMetrics = (DB.cms.showArticleMetrics === "yes");
+
+    const datesParts = [];
+    if (a.receivedDate) datesParts.push(`<span><i class="fa-regular fa-calendar-plus"></i> ${isAr ? "الاستلام:" : "Received:"} ${a.receivedDate}</span>`);
+    if (a.acceptedDate) datesParts.push(`<span><i class="fa-regular fa-calendar-check"></i> ${isAr ? "القبول:" : "Accepted:"} ${a.acceptedDate}</span>`);
+    if (a.pubDate) datesParts.push(`<span><i class="fa-solid fa-calendar-day"></i> ${isAr ? "تاريخ النشر:" : "Published:"} ${a.pubDate}</span>`);
+    const datesHtml = datesParts.length ? `<div class="article-dates-bar">${datesParts.join("")}</div>` : "";
+
+    return `
+      <div class="article-item" id="article-${a.id}">
+        <span class="article-badge">${a.field}</span>
+        <div class="article-title" onclick="openArticleModal('${a.id}')">${isAr ? a.titleAr : (a.titleEn || a.titleAr)}</div>
+        <div class="article-meta">
+          <div style="width:100%;">${formatArticleAuthorsHtml(a)}</div>
+          ${a.pages ? `<span><i class="fa-solid fa-file"></i> ${isAr ? "ص" : "pp."} ${a.pages}</span>` : ""}
+          ${showMetrics ? `<span><i class="fa-regular fa-eye"></i> ${a.views || 0}</span><span><i class="fa-solid fa-download"></i> ${a.downloads || 0}</span>` : ""}
+        </div>
+        ${datesHtml}
+        ${absText ? `<div class="article-abstract-preview">${absText}</div>` : ""}
+        <div class="article-actions">
+          ${showAbs ? `<button type="button" class="btn-sm btn-light" onclick="openArticleModal('${a.id}')"><i class="fa-solid fa-align-right"></i> ${isAr ? "عرض الملخص" : "View Abstract"}</button>` : ""}
+          ${a.pdf && showViewer ? `<button type="button" class="btn-sm btn-primary" onclick="openPdfViewer('${a.id}')"><i class="fa-solid fa-book-open-reader"></i> ${isAr ? "قراءة البحث الكامل" : "Read Full Text"}</button>` : ""}
+          ${a.pdf ? `<a href="${pdfHref}" target="_blank" class="btn-sm btn-theme" onclick="incrementArticleMetric('${a.id}','downloads')"><i class="fa-solid fa-file-pdf"></i> ${isAr ? "تحميل PDF" : "Download PDF"}</a>` : ""}
+          <button type="button" class="btn-sm btn-light" onclick="copyArticleDirectLink('${a.id}')"><i class="fa-solid fa-link"></i> ${isAr ? "نسخ الرابط" : "Copy Link"}</button>
+        </div>
+      </div>
+    `;
+  };
+
+  // Hide draft articles from public Latest Home Articles & Archive
+  const __origRenderLatestHomeArticles = renderLatestHomeArticles;
+  renderLatestHomeArticles = function() {
+    const backup = DB.articles;
+    DB.articles = backup.filter(a => a.placement !== "draft");
+    try { __origRenderLatestHomeArticles(); } finally { DB.articles = backup; }
+  };
+
+  const __origRenderArchive = renderArchive;
+  renderArchive = function() {
+    const backup = DB.articles;
+    DB.articles = backup.filter(a => a.placement !== "draft");
+    try { __origRenderArchive(); } finally { DB.articles = backup; }
+  };
+
+  // Increment views on modal open & downloads on PDF viewer open, and show dates in article modal
+  const __origOpenArticleModal = openArticleModal;
+  openArticleModal = function(articleId) {
+    incrementArticleMetric(articleId, "views");
+    __origOpenArticleModal(articleId);
+    const a = DB.articles.find(x => String(x.id) === String(articleId));
+    if (a && (a.receivedDate || a.acceptedDate || a.pubDate)) {
+      const isAr = currentLang === "ar";
+      const parts = [];
+      if (a.receivedDate) parts.push(`<span><strong>${isAr ? "تاريخ الاستلام:" : "Received:"}</strong> ${a.receivedDate}</span>`);
+      if (a.acceptedDate) parts.push(`<span><strong>${isAr ? "تاريخ القبول:" : "Accepted:"}</strong> ${a.acceptedDate}</span>`);
+      if (a.pubDate) parts.push(`<span><strong>${isAr ? "تاريخ النشر:" : "Published:"}</strong> ${a.pubDate}</span>`);
+      const meta = document.querySelector("#article-modal-body .article-meta");
+      if (meta) meta.insertAdjacentHTML("afterend", `<div class="article-dates-bar">${parts.join("")}</div>`);
+    }
+  };
+
+  const __origOpenPdfViewer = openPdfViewer;
+  openPdfViewer = function(articleId) {
+    incrementArticleMetric(articleId, "downloads");
+    return __origOpenPdfViewer(articleId);
+  };
+
+  // Patch resetArticleForm, editPublishedArticle, addPublishedArticle for dates, draft, and "أخرى"
+  const __origResetArticleForm = resetArticleForm;
+  resetArticleForm = function() {
+    __origResetArticleForm();
+    ["art-received-date", "art-accepted-date", "art-pub-date", "art-field-other"].forEach(id => setVal(id, ""));
+    toggleOtherField("art-field", "art-field-other-wrap", "art-field-other");
+  };
+
+  const __origEditPublishedArticle = editPublishedArticle;
+  editPublishedArticle = function(id) {
+    __origEditPublishedArticle(id);
+    const a = DB.articles.find(x => String(x.id) === String(id));
+    if (!a) return;
+    setVal("art-received-date", a.receivedDate || "");
+    setVal("art-accepted-date", a.acceptedDate || "");
+    setVal("art-pub-date", a.pubDate || "");
+    const sel = document.getElementById("art-field");
+    if (sel) {
+      if (Array.from(sel.options).some(o => o.value === a.field)) {
+        sel.value = a.field;
+        toggleOtherField("art-field", "art-field-other-wrap", "art-field-other");
+      } else {
+        sel.value = "أخرى";
+        toggleOtherField("art-field", "art-field-other-wrap", "art-field-other");
+        setVal("art-field-other", a.field || "");
+      }
+    }
+  };
+
+  addPublishedArticle = async function() {
+    const editId = document.getElementById("art-edit-id").value;
+    const titleAr = document.getElementById("art-title-ar").value.trim();
+    const __authData = collectArticleAuthors();
+    const authors = __authData.formatted;
+    const authorsList = __authData.list;
+    const placement = document.getElementById("art-placement").value;
+    const pdf = document.getElementById("art-pdf").value.trim();
+    if (!titleAr || !authors) return alert("يرجى تعبئة عنوان البحث بالعربية وأسماء المؤلفين على الأقل.");
+    if (placement !== "online-first" && placement !== "draft" && !pdf) {
+      return alert("يرجى إرفاق ملف أو رابط الـ PDF للأبحاث المنشورة في الأعداد (أو اختيار «تحت النشر» أو «مسودة» لحفظه بدون PDF مؤقتاً).");
+    }
+    const existing = editId ? DB.articles.find(a => String(a.id) === String(editId)) : null;
+    const payload = {
+      titleAr,
+      titleEn: document.getElementById("art-title-en").value.trim(),
+      authors,
+      authorsList,
+      field: resolveFieldVal("art-field", "art-field-other"),
+      placement,
+      issueId: document.getElementById("art-issue-id").value,
+      pages: document.getElementById("art-pages").value.trim(),
+      doi: document.getElementById("art-doi").value.trim(),
+      keywords: document.getElementById("art-keywords").value.trim(),
+      receivedDate: getVal("art-received-date", ""),
+      acceptedDate: getVal("art-accepted-date", ""),
+      pubDate: getVal("art-pub-date", ""),
+      pdf,
+      abstract: document.getElementById("art-abstract").value.trim(),
+      abstractEn: document.getElementById("art-abstract-en").value.trim(),
+      views: existing ? (existing.views || 0) : 0,
+      downloads: existing ? (existing.downloads || 0) : 0
+    };
+    if (existing) {
+      const idx = DB.articles.findIndex(a => String(a.id) === String(editId));
+      DB.articles[idx] = Object.assign({}, existing, payload);
+    } else {
+      DB.articles.unshift(Object.assign({ id: Date.now() }, payload));
+    }
+    renderArchive(); renderLatestHomeArticles(); renderAdminTables();
+    resetArticleForm();
+    const ok = await saveDB("articles");
+    alert(ok ? "تم حفظ البحث وتحديث الأرشيف على الموقع وFirebase بنجاح." : "ظهر البحث في الجلسة الحالية ولكن تعذر الحفظ على Firebase؛ تأكد من قواعد Firestore.");
+  };
+
+  // --- 3. Reordering Helpers (Board, Issues, Articles) + Quick Promote ---
+  async function moveBoardMemberInGroup(id, dir) {
+    const idx = DB.board.findIndex(m => String(m.id) === String(id));
+    if (idx < 0) return;
+    const grp = DB.board[idx].group;
+    const sameIdxs = DB.board.map((m, i) => m.group === grp ? i : -1).filter(i => i >= 0);
+    const pos = sameIdxs.indexOf(idx);
+    const swapPos = pos + dir;
+    if (swapPos < 0 || swapPos >= sameIdxs.length) return;
+    const tIdx = sameIdxs[swapPos];
+    [DB.board[idx], DB.board[tIdx]] = [DB.board[tIdx], DB.board[idx]];
+    await saveDB("board");
+    renderEditorialBoard("");
+    renderAdminTables();
+  }
+
+  async function moveIssueOrder(idx, dir) {
+    const t = idx + dir;
+    if (t < 0 || t >= DB.issues.length) return;
+    [DB.issues[idx], DB.issues[t]] = [DB.issues[t], DB.issues[idx]];
+    await saveDB("issues");
+    populateIssueSelectInArticleForm();
+    renderAdminTables();
+  }
+
+  async function moveArticleOrder(idx, dir) {
+    const t = idx + dir;
+    if (t < 0 || t >= DB.articles.length) return;
+    [DB.articles[idx], DB.articles[t]] = [DB.articles[t], DB.articles[idx]];
+    await saveDB("articles");
+    renderArchive(); renderLatestHomeArticles(); renderAdminTables();
+  }
+
+  async function quickMoveArticlePlacement(id, newPlacement) {
+    const a = DB.articles.find(x => String(x.id) === String(id));
+    if (!a) return;
+    a.placement = newPlacement;
+    if (newPlacement === "current" && !a.pubDate) a.pubDate = new Date().toISOString().slice(0, 10);
+    await saveDB("articles");
+    renderArchive(); renderLatestHomeArticles(); renderAdminTables();
+    showLiveSyncToast("تم نقل/نشر البحث بنجاح ✓", "ok");
+  }
+
+  // Upgrade renderAdminTables to show ↑ ↓ reorder buttons on Board, Issues, Articles + Quick Move + Metrics + Acceptance Letter shortcut
+  const __origRenderAdminTables = renderAdminTables;
+  renderAdminTables = function() {
+    __origRenderAdminTables();
+    // Board with ↑ ↓ within group
+    const brdEl = document.getElementById("adm-board-table");
+    if (brdEl) {
+      brdEl.innerHTML = `
+        <table><thead><tr><th>التصنيف</th><th>الاسم</th><th>الانتماء</th><th>الترتيب والإجراءات</th></tr></thead><tbody>
+        ${DB.board.map(m => `<tr>
+          <td>${m.group}</td>
+          <td>${m.name}</td>
+          <td>${m.affil || ""}</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn-sm btn-light" onclick="moveBoardMemberInGroup('${m.id}', -1)" title="أعلى">↑</button>
+            <button type="button" class="btn-sm btn-light" onclick="moveBoardMemberInGroup('${m.id}', 1)" title="أسفل">↓</button>
+            <button type="button" class="btn-sm btn-light" onclick="editBoardMember('${m.id}')">تعديل</button>
+            <button type="button" class="btn-sm btn-danger" onclick="deleteBoardMember('${m.id}')">حذف</button>
+          </td>
+        </tr>`).join("")}
+        </tbody></table>`;
+    }
+    // Issues with ↑ ↓
+    const issEl = document.getElementById("adm-issues-table");
+    if (issEl) {
+      issEl.innerHTML = `
+        <table><thead><tr><th>الإصدار</th><th>السنة / الشهر</th><th>الحالة</th><th>الترتيب والإجراءات</th></tr></thead><tbody>
+        ${DB.issues.map((i, idx) => `
+          <tr>
+            <td>${i.title}${i.pdf ? ` <a href="${formatDownloadUrl(i.pdf)}" target="_blank" style="color:var(--secondary);font-weight:700;">[PDF]</a>` : ""}</td>
+            <td>${i.month || ""} ${i.year || ""}</td>
+            <td>${i.status === "current" ? '<strong style="color:var(--success)">العدد الحالي</strong>' : 'سابق'}</td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn-sm btn-light" onclick="moveIssueOrder(${idx}, -1)" ${idx === 0 ? "disabled" : ""}>↑</button>
+              <button type="button" class="btn-sm btn-light" onclick="moveIssueOrder(${idx}, 1)" ${idx === DB.issues.length - 1 ? "disabled" : ""}>↓</button>
+              ${i.status !== "current" ? `<button type="button" class="btn-sm btn-theme" onclick="makeIssueCurrent('${i.id}')">تعيين كحالي</button>` : ""}
+              <button type="button" class="btn-sm btn-light" onclick="editIssue('${i.id}')">تعديل</button>
+              <button type="button" class="btn-sm btn-danger" onclick="deleteIssue('${i.id}')">حذف</button>
+            </td>
+          </tr>
+        `).join("")}
+        </tbody></table>`;
+    }
+    // Articles with ↑ ↓, Quick Move, Draft Publish, Metrics, Acceptance Letter
+    const artEl = document.getElementById("adm-articles-table");
+    if (artEl) {
+      artEl.innerHTML = `
+        <table><thead><tr><th>العنوان</th><th>المؤلفون</th><th>التخصص / الحالة / الإحصائيات</th><th>الترتيب والإجراءات</th></tr></thead><tbody>
+        ${DB.articles.map((a, idx) => `
+          <tr>
+            <td>${a.placement === "draft" ? '<span class="badge-draft">مسودة</span> ' : ""}${a.titleAr}${a.pubDate ? `<br><small style="color:var(--muted);">نشر: ${a.pubDate}</small>` : ""}</td>
+            <td style="white-space:pre-line;">${a.authors || ""}</td>
+            <td>${a.field} (${a.placement})<br><small style="color:var(--muted);"><i class="fa-regular fa-eye"></i> ${a.views || 0} | <i class="fa-solid fa-download"></i> ${a.downloads || 0}</small></td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn-sm btn-light" onclick="moveArticleOrder(${idx}, -1)" ${idx === 0 ? "disabled" : ""}>↑</button>
+              <button type="button" class="btn-sm btn-light" onclick="moveArticleOrder(${idx}, 1)" ${idx === DB.articles.length - 1 ? "disabled" : ""}>↓</button>
+              ${a.placement === "draft" ? `<button type="button" class="btn-sm btn-success" onclick="quickMoveArticlePlacement('${a.id}','current')">نشر الآن</button>` : ""}
+              ${a.placement === "online-first" ? `<button type="button" class="btn-sm btn-success" onclick="quickMoveArticlePlacement('${a.id}','current')">نقل للحالي</button>` : ""}
+              <button type="button" class="btn-sm btn-theme" onclick="prefillAcceptanceFromArticle('${a.id}')" title="إصدار خطاب قبول"><i class="fa-solid fa-file-signature"></i></button>
+              <button type="button" class="btn-sm btn-light" onclick="editPublishedArticle('${a.id}')">تعديل</button>
+              <button type="button" class="btn-sm btn-danger" onclick="deletePublishedArticle('${a.id}')">حذف</button>
+            </td>
+          </tr>
+        `).join("")}
+        </tbody></table>`;
+    }
+  };
+
+  // --- 4. Structured Author Guidelines Editable Blocks ---
+  function getActiveGuidelineBlocks() {
+    return (Array.isArray(DB.cms.guidelineBlocks) && DB.cms.guidelineBlocks.length)
+      ? DB.cms.guidelineBlocks
+      : JSON.parse(JSON.stringify(DEFAULT_GUIDELINE_BLOCKS));
+  }
+
+  function renderAdminGuidelineBlocksEditor() {
+    const el = document.getElementById("adm-guideline-sections-editor");
+    if (!el) return;
+    const blocks = getActiveGuidelineBlocks();
+    el.innerHTML = blocks.map((b, i) => `
+      <div style="background:#fff; border:1px solid var(--border); border-radius:6px; padding:10px; margin-bottom:8px;">
+        <div class="form-grid">
+          <div class="form-group"><label>عنوان القسم ${i+1} (عربي)</label><input class="form-control" id="gb-tar-${i}" value="${escapeHtmlAttr(b.titleAr)}"/></div>
+          <div class="form-group"><label>Section ${i+1} Title (EN)</label><input class="form-control" dir="ltr" id="gb-ten-${i}" value="${escapeHtmlAttr(b.titleEn)}"/></div>
+          <div class="form-group"><label>البنود (عربي — كل سطر نقطة)</label><textarea class="form-control" id="gb-iar-${i}" rows="4">${b.itemsAr || ""}</textarea></div>
+          <div class="form-group"><label>Items (EN — one per line)</label><textarea class="form-control" dir="ltr" id="gb-ien-${i}" rows="4">${b.itemsEn || ""}</textarea></div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  const __origRenderGuidelinesStructured = renderGuidelinesStructured;
+  renderGuidelinesStructured = function() {
+    // Only override if admin explicitly customized guidelineBlocks; otherwise keep exact original rich layout
+    if (!Array.isArray(DB.cms.guidelineBlocks) || !DB.cms.guidelineBlocks.length) {
+      return __origRenderGuidelinesStructured();
+    }
+    const isAr = currentLang === "ar";
+    const c = DB.cms;
+    const notice = isAr ? (c.guidelinesNoticeAr || "").trim() : (c.guidelinesNoticeEn || "").trim();
+    const noticeHtml = notice ? `<div style="background:#fffbeb; border:1px solid #fcd34d; border-inline-start:4px solid #d97706; padding:12px 14px; border-radius:8px; margin-bottom:16px; white-space:pre-line; font-weight:600; color:#92400e;">${notice}</div>` : "";
+    const customFull = isAr ? (c.guidelinesCustomAr || "").trim() : (c.guidelinesCustomEn || "").trim();
+    if (customFull) {
+      document.getElementById("disp-guidelines-structured").innerHTML = noticeHtml + `<div class="guide-block" style="white-space:pre-line; line-height:1.9;">${customFull}</div>`;
+      return;
+    }
+    const blocksHtml = DB.cms.guidelineBlocks.map(b => {
+      const title = isAr ? (b.titleAr || b.titleEn) : (b.titleEn || b.titleAr);
+      const lines = String(isAr ? (b.itemsAr || "") : (b.itemsEn || b.itemsAr || "")).split("\n").map(x => x.trim()).filter(Boolean);
+      return `<div class="guide-block"><h3><i class="fa-solid fa-bookmark"></i> ${title}</h3><ul class="guide-list">${lines.map(l => `<li>${l}</li>`).join("")}</ul></div>`;
+    }).join("");
+    const formatLines = txt => String(txt || "").split("\n").filter(Boolean).map(l => `<div>${l.replace(/(https?:\/\/[^\s<]+)/g, '<span class="ref-url">$1</span>')}</div>`).join("");
+    const exInText = formatLines(isAr ? (c.exInTextAr || DEFAULT_CMS.exInTextAr) : (c.exInTextEn || DEFAULT_CMS.exInTextEn));
+    const exRefs = String(isAr ? (c.exRefsAr || DEFAULT_CMS.exRefsAr) : (c.exRefsEn || DEFAULT_CMS.exRefsEn)).split("\n").filter(Boolean).map(l => `<div class="example-box">${l.replace(/(https?:\/\/[^\s<]+)/g, '<span class="ref-url">$1</span>')}</div>`).join("");
+    const exDecl = String(isAr ? (c.exDeclAr || DEFAULT_CMS.exDeclAr) : (c.exDeclEn || DEFAULT_CMS.exDeclEn)).split("\n").filter(Boolean).map(l => `<div class="example-box">${l}</div>`).join("");
+    document.getElementById("disp-guidelines-structured").innerHTML = noticeHtml + blocksHtml + `
+      <div class="guide-block" style="border-inline-start: 4px solid var(--primary);">
+        <h3><i class="fa-solid fa-quote-right"></i> ${isAr ? "أمثلة التوثيق والمراجع" : "Citation & Reference Examples"}</h3>
+        <div class="example-box"><strong class="ex-label">${isAr ? "أمثلة التوثيق داخل النص" : "In-Text Citation Examples"}</strong><br>${exInText}</div>
+        ${exRefs}
+      </div>
+      <div class="guide-block">
+        <h3><i class="fa-solid fa-file-contract"></i> ${isAr ? "البيانات والإقرارات الإلزامية" : "Mandatory Statements & Declarations"}</h3>
+        ${exDecl}
+      </div>`;
+  };
+
+  // --- 5. Indexing Logos, Standalone Custom Pages & Startup Popup ---
+  function renderIndexingBadgesAdmin() {
+    const el = document.getElementById("adm-indexing-badges-list");
+    if (!el) return;
+    const list = Array.isArray(DB.cms.indexingBadges) ? DB.cms.indexingBadges : [];
+    el.innerHTML = list.length ? list.map((b, i) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 0; border-bottom:1px dashed var(--border);">
+        <span><strong>${b.nameAr}</strong> <small dir="ltr">${b.linkUrl || ""}</small></span>
+        <button type="button" class="btn-sm btn-danger" onclick="deleteIndexingBadgeItem(${i})">حذف</button>
+      </div>`).join("") : '<span style="color:var(--muted);">لا توجد شعارات فهرسة مضافة بعد.</span>';
+  }
+
+  async function addIndexingBadgeItem() {
+    const nameAr = getVal("idxb-name-ar", "").trim();
+    if (!nameAr) return alert("أدخلي اسم قاعدة الفهرسة بالعربية.");
+    if (!Array.isArray(DB.cms.indexingBadges)) DB.cms.indexingBadges = [];
+    DB.cms.indexingBadges.push({
+      nameAr,
+      nameEn: getVal("idxb-name-en", "").trim() || nameAr,
+      imgUrl: getVal("idxb-img-url", "").trim(),
+      linkUrl: getVal("idxb-link-url", "").trim()
+    });
+    ["idxb-name-ar","idxb-name-en","idxb-img-url","idxb-link-url"].forEach(id => setVal(id, ""));
+    await saveDB("cms");
+    renderIndexingBadgesAdmin();
+    renderAll();
+  }
+
+  async function deleteIndexingBadgeItem(i) {
+    DB.cms.indexingBadges.splice(i, 1);
+    await saveDB("cms");
+    renderIndexingBadgesAdmin();
+    renderAll();
+  }
+
+  function renderStandalonePagesAdmin() {
+    const el = document.getElementById("adm-standalone-pages-list");
+    if (!el) return;
+    const list = Array.isArray(DB.cms.customPages) ? DB.cms.customPages : [];
+    el.innerHTML = list.length ? list.map((p, i) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 0; border-bottom:1px dashed var(--border);">
+        <span><strong>${p.titleAr}</strong> <small style="color:var(--muted);">(${p.titleEn || ""})</small></span>
+        <button type="button" class="btn-sm btn-danger" onclick="deleteStandaloneCustomPage(${i})">حذف</button>
+      </div>`).join("") : '<span style="color:var(--muted);">لا توجد صفحات مستقلة مضافة بعد.</span>';
+  }
+
+  async function addStandaloneCustomPage() {
+    const titleAr = getVal("cpage-title-ar", "").trim();
+    const bodyAr = getVal("cpage-body-ar", "").trim();
+    if (!titleAr || !bodyAr) return alert("أدخلي عنوان ومحتوى الصفحة بالعربية.");
+    if (!Array.isArray(DB.cms.customPages)) DB.cms.customPages = [];
+    DB.cms.customPages.push({
+      slug: "cp-" + Date.now(),
+      titleAr,
+      titleEn: getVal("cpage-title-en", "").trim() || titleAr,
+      bodyAr,
+      bodyEn: getVal("cpage-body-en", "").trim() || bodyAr
+    });
+    ["cpage-title-ar","cpage-title-en","cpage-body-ar","cpage-body-en"].forEach(id => setVal(id, ""));
+    await saveDB("cms");
+    renderStandalonePagesAdmin();
+    applyFullCmsRuntime();
+  }
+
+  async function deleteStandaloneCustomPage(i) {
+    DB.cms.customPages.splice(i, 1);
+    await saveDB("cms");
+    renderStandalonePagesAdmin();
+    applyFullCmsRuntime();
+  }
+
+  function openStandaloneCustomPage(slug) {
+    const p = (DB.cms.customPages || []).find(x => x.slug === slug);
+    if (!p) return;
+    const isAr = currentLang === "ar";
+    document.getElementById("disp-custom-page-title").textContent = isAr ? p.titleAr : (p.titleEn || p.titleAr);
+    document.getElementById("disp-custom-page-body").textContent = isAr ? p.bodyAr : (p.bodyEn || p.bodyAr);
+    navigate("custom-view");
+  }
+
+  function maybeShowStartupPopup() {
+    const c = DB.cms || {};
+    if (c.popupActive !== "yes" || sessionStorage.getItem("ijcsbi_popup_shown")) return;
+    const isAr = currentLang === "ar";
+    const title = isAr ? (c.popupTitleAr || "إعلان هام") : (c.popupTitleEn || c.popupTitleAr || "Announcement");
+    const body = isAr ? (c.popupBodyAr || "") : (c.popupBodyEn || c.popupBodyAr || "");
+    if (!body && !title) return;
+    document.getElementById("startup-popup-title").textContent = title;
+    document.getElementById("startup-popup-body").textContent = body;
+    const cta = document.getElementById("startup-popup-cta");
+    if (c.popupUrl) {
+      cta.style.display = "inline-flex";
+      cta.href = c.popupUrl;
+      cta.textContent = isAr ? (c.popupBtnAr || "التفاصيل") : (c.popupBtnEn || "Details");
+      if (c.popupUrl.startsWith("#")) {
+        cta.removeAttribute("target");
+        cta.onclick = (ev) => { ev.preventDefault(); closeModal("startup-popup-modal"); navigate(c.popupUrl.slice(1)); };
+      } else {
+        cta.onclick = null;
+      }
+    } else {
+      cta.style.display = "none";
+    }
+    sessionStorage.setItem("ijcsbi_popup_shown", "1");
+    document.getElementById("startup-popup-modal").classList.add("open");
+  }
+
+  // --- 6. Partial Restore Backup (Tab 9) ---
+  restoreFullBackup = function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const doCms = document.getElementById("rst-chk-cms")?.checked;
+    const doBoard = document.getElementById("rst-chk-board")?.checked;
+    const doIssues = document.getElementById("rst-chk-issues")?.checked;
+    const doArticles = document.getElementById("rst-chk-articles")?.checked;
+    const doOther = document.getElementById("rst-chk-other")?.checked;
+    if (!doCms && !doBoard && !doIssues && !doArticles && !doOther) {
+      return alert("يرجى تحديد قسم واحد على الأقل للاستعادة.");
+    }
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (!parsed || typeof parsed !== "object") throw new Error("ملف غير صالح");
+        const toSave = [];
+        if (doCms && parsed.cms) { DB.cms = Object.assign({}, DEFAULT_CMS, parsed.cms); toSave.push("cms"); }
+        if (doBoard && Array.isArray(parsed.board)) { DB.board = parsed.board; toSave.push("board"); }
+        if (doIssues && Array.isArray(parsed.issues)) { DB.issues = parsed.issues; toSave.push("issues"); }
+        if (doArticles && Array.isArray(parsed.articles)) { DB.articles = parsed.articles; toSave.push("articles"); }
+        if (doOther) {
+          if (Array.isArray(parsed.submissions)) DB.submissions = parsed.submissions;
+          if (Array.isArray(parsed.users)) DB.users = parsed.users;
+          if (Array.isArray(parsed.subscribers)) DB.subscribers = parsed.subscribers;
+          if (Array.isArray(parsed.complaints)) DB.complaints = parsed.complaints;
+          if (Array.isArray(parsed.joinRequests)) DB.joinRequests = parsed.joinRequests;
+        }
+        for (const k of toSave) await saveDB(k);
+        applyTheme(); applyLanguage(); renderAll(); loadAdminFields();
+        alert("تمت الاستعادة الجزئية المحددة ومزامنتها على الموقع وFirebase بنجاح!");
+      } catch (err) {
+        alert("تعذر قراءة ملف النسخة الاحتياطية: " + err.message);
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  // --- 7. Tab 12 Academic Tools: Acceptance Letter, Reviewer Cert, Private Directory, Quick Templates ---
+  function openPrintableSheet(innerHtml, docTitle) {
+    const win = window.open("", "_blank", "width=880,height=740");
+    if (!win) return alert("يرجى السماح بالنوافذ المنبثقة للطباعة وحفظ PDF.");
+    win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"/><title>${docTitle}</title>
+      <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+      <style>
+        body{font-family:'Cairo',sans-serif;margin:0;padding:28px;background:#f4f7fa;color:#1f2933}
+        .sheet{max-width:780px;margin:0 auto;background:#fff;padding:36px 42px;border:2px solid #1a365d;border-radius:8px}
+        .hdr{display:flex;align-items:center;justify-content:space-between;border-bottom:3px double #1a365d;padding-bottom:14px;margin-bottom:20px;gap:14px}
+        .hdr img{width:84px;height:84px;object-fit:contain}
+        .hdr-txt{text-align:center;flex:1}
+        .hdr-txt h2{margin:0;color:#1a365d;font-size:1.18rem}
+        .hdr-txt p{margin:3px 0 0;font-size:0.84rem;color:#52606d}
+        .doc-title{text-align:center;font-size:1.3rem;font-weight:800;color:#1a365d;background:#ebf8ff;padding:8px 16px;border-radius:6px;margin:16px 0 20px;border:1px solid #bee3f8}
+        .meta-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:12px 16px;margin:14px 0;line-height:1.9}
+        .sig-row{display:flex;justify-content:space-between;margin-top:42px;padding-top:14px}
+        .sig-box{text-align:center;min-width:200px}
+        .no-print{text-align:center;margin-bottom:14px}
+        .btn-p{background:#1a365d;color:#fff;border:none;padding:9px 22px;border-radius:6px;font-family:inherit;font-weight:700;cursor:pointer}
+        @media print{body{background:#fff;padding:0}.sheet{border:none}.no-print{display:none}}
+      </style></head><body>
+      <div class="no-print"><button class="btn-p" onclick="window.print()">طباعة / حفظ كملف PDF</button></div>
+      ${innerHtml}</body></html>`);
+    win.document.close();
+  }
+
+  function generateAcceptanceLetter() {
+    const lang = getVal("acc-lang", "ar");
+    const author = getVal("acc-author", "").trim();
+    const affil = getVal("acc-affil", "").trim();
+    const title = getVal("acc-title", "").trim();
+    const field = getVal("acc-field", "").trim();
+    const code = getVal("acc-code", "").trim();
+    const issue = getVal("acc-issue", "").trim();
+    const date = getVal("acc-date", new Date().toISOString().slice(0, 10));
+    if (!author || !title) return alert("يرجى إدخال اسم الباحث وعنوان البحث.");
+    const c = DB.cms;
+    const isEn = lang === "en";
+    const logo = c.journalLogo || DEFAULT_CMS.journalLogo;
+    const html = `<div class="sheet" dir="${isEn ? "ltr" : "rtl"}">
+      <div class="hdr"><img src="${logo}" alt="Logo"/><div class="hdr-txt"><h2>${isEn ? c.journalTitleEn : c.journalTitleAr}</h2><p>${isEn ? c.instNameEn : c.instNameAr}</p><p>${isEn ? c.issnPrintEn : c.issnPrint} | ${isEn ? c.issnOnlineEn : c.issnOnline}</p></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.86rem;color:#52606d;margin-bottom:10px;"><span>${isEn ? "Ref:" : "المرجع:"} ${code || "IJCSBI"}</span><span>${isEn ? "Date:" : "التاريخ:"} ${date}</span></div>
+      <div class="doc-title">${isEn ? "OFFICIAL LETTER OF ACCEPTANCE" : "إفادة قبول نشر بحث علمي"}</div>
+      <div style="font-size:0.98rem;line-height:2;">
+        ${isEn
+          ? `<p>Dear <strong>${author}</strong>${affil ? ` (${affil})` : ""},</p><p>We are pleased to confirm that your manuscript has been formally <strong>ACCEPTED</strong> for publication in <strong>${c.journalTitleEn}</strong> after double-blind peer review:</p>`
+          : `<p>السيد/ة الأستاذ/ة الدكتور/ة: <strong>${author}</strong> ${affil ? `(${affil})` : ""}</p><p>تحية علمية طيبة وبعد،،،</p><p>تشهد هيئة تحرير <strong>${c.journalTitleAr}</strong> بأن البحث المقدم من سيادتكم قد اجتاز التحكيم العلمي السري وتم <strong>قبوله نهائياً للنشر</strong> بالمجلة وفق البيانات التالية:</p>`}
+        <div class="meta-box">
+          <div><strong>${isEn ? "Manuscript Title:" : "عنوان البحث:"}</strong> ${title}</div>
+          ${field ? `<div><strong>${isEn ? "Specialization:" : "التخصص:"}</strong> ${field}</div>` : ""}
+          ${issue ? `<div><strong>${isEn ? "Scheduled Issue:" : "العدد المقرر للنشر:"}</strong> ${issue}</div>` : ""}
+        </div>
+        <p>${isEn ? "This letter is issued upon the author's request for academic and institutional purposes." : "وقد أُعطيت هذه الإفادة لسيادتكم بناءً على طلبكم لتقديمها لمن يهمه الأمر، مع خالص التمنيات بدوام التوفيق."}</p>
+      </div>
+      <div class="sig-row">
+        <div class="sig-box"><strong>${isEn ? "Managing Editor" : "المحرر الإداري"}</strong><br/><br/>___________________</div>
+        <div class="sig-box"><strong>${isEn ? "Editor-in-Chief" : "رئيس التحرير"}</strong><br/><br/>___________________</div>
+      </div></div>`;
+    openPrintableSheet(html, isEn ? "Acceptance Letter - IJCSBI" : "خطاب قبول نشر - IJCSBI");
+  }
+
+  function generateReviewerCertificate() {
+    const lang = getVal("cert-lang", "ar");
+    const name = getVal("cert-name", "").trim();
+    const affil = getVal("cert-affil", "").trim();
+    const title = getVal("cert-title", "").trim();
+    const date = getVal("cert-date", new Date().toISOString().slice(0, 10));
+    if (!name || !title) return alert("يرجى إدخال اسم المحكم وعنوان البحث.");
+    const c = DB.cms;
+    const isEn = lang === "en";
+    const logo = c.journalLogo || DEFAULT_CMS.journalLogo;
+    const html = `<div class="sheet" dir="${isEn ? "ltr" : "rtl"}" style="border:6px double #1a365d;text-align:center;">
+      <img src="${logo}" alt="Logo" style="width:92px;height:92px;margin-bottom:6px;"/>
+      <h2 style="color:#1a365d;margin:0;">${isEn ? c.journalTitleEn : c.journalTitleAr}</h2>
+      <p style="color:#52606d;margin:4px 0 16px;">${isEn ? c.instNameEn : c.instNameAr}</p>
+      <div class="doc-title" style="background:#fefcbf;border-color:#d69e2e;color:#744210;">${isEn ? "CERTIFICATE OF PEER REVIEW APPRECIATION" : "شهادة شكر وتقدير للتحكيم العلمي"}</div>
+      <div style="font-size:1rem;line-height:2;margin:16px 0;">
+        <p>${isEn ? "The Editorial Board proudly awards this certificate to" : "تتقدم هيئة تحرير المجلة بخالص الشكر والتقدير إلى"}</p>
+        <h2 style="color:#2b6cb0;margin:8px 0;">${name}</h2>
+        ${affil ? `<p style="color:#52606d;margin-top:0;">${affil}</p>` : ""}
+        <p>${isEn ? "In recognition of their valuable scholarly contribution in reviewing the manuscript entitled:" : "تقديراً لجهودهم العلمية المتميزة في تحكيم البحث المعنون:"}</p>
+        <div class="meta-box" style="font-weight:700;color:#1a365d;">"${title}"</div>
+        <p style="font-size:0.88rem;color:#52606d;">${isEn ? "Issued on:" : "تاريخ الإصدار:"} ${date}</p>
+      </div>
+      <div class="sig-row">
+        <div class="sig-box"><strong>${isEn ? "Journal Seal" : "ختم المجلة"}</strong><br/><br/>___________________</div>
+        <div class="sig-box"><strong>${isEn ? "Editor-in-Chief" : "رئيس التحرير"}</strong><br/><br/>___________________</div>
+      </div></div>`;
+    openPrintableSheet(html, isEn ? "Reviewer Certificate - IJCSBI" : "شهادة تحكيم علمي - IJCSBI");
+  }
+
+  function prefillAcceptanceFromArticle(id) {
+    const a = DB.articles.find(x => String(x.id) === String(id));
+    if (!a) return;
+    setVal("acc-author", (a.authors || "").replace(/\n+/g, "، "));
+    setVal("acc-title", a.titleAr || "");
+    setVal("acc-field", a.field || "");
+    setVal("acc-code", a.doi || ("IJCSBI-" + a.id));
+    const btn = document.querySelector('.admin-tab-btn[onclick*="tab-academic"]');
+    if (btn) switchAdminTab("tab-academic", btn);
+    showLiveSyncToast("تم تعبئة بيانات خطاب القبول تلقائياً في تبويب 12 ✓", "ok");
+  }
+
+  function prefillAcceptanceFromSub(code) {
+    const s = DB.submissions.find(x => x.code === code);
+    if (!s) return;
+    setVal("acc-author", s.author || "");
+    setVal("acc-affil", s.affiliation || "");
+    setVal("acc-title", s.titleAr || "");
+    setVal("acc-field", s.field || "");
+    setVal("acc-code", s.code || "");
+    const btn = document.querySelector('.admin-tab-btn[onclick*="tab-academic"]');
+    if (btn) switchAdminTab("tab-academic", btn);
+    showLiveSyncToast("تم تعبئة بيانات خطاب القبول تلقائياً في تبويب 12 ✓", "ok");
+  }
+
+  function renderReviewersDirectory() {
+    const el = document.getElementById("adm-reviewers-table");
+    if (!el) return;
+    const q = (getVal("rev-search", "") || "").trim().toLowerCase();
+    const list = (DB.cms.reviewersDirectory || []).filter(r => !q || `${r.name||""} ${r.spec||""} ${r.affil||""} ${r.email||""}`.toLowerCase().includes(q));
+    if (!list.length) { el.innerHTML = '<p style="color:var(--muted);padding:10px;">دليل المحكمين السري فارغ حالياً.</p>'; return; }
+    el.innerHTML = `<table><thead><tr><th>المحكم</th><th>التخصص</th><th>التواصل</th><th>إجراءات</th></tr></thead><tbody>
+      ${list.map(r => `<tr>
+        <td><strong>${r.name}</strong><br><small>${r.affil || ""}</small></td>
+        <td>${r.spec || ""}</td>
+        <td><small dir="ltr">${r.email || ""}</small><br><small dir="ltr">${r.phone || ""}</small></td>
+        <td style="white-space:nowrap;">
+          <button type="button" class="btn-sm btn-success" onclick="prefillCertFromRev('${r.id}')">شهادة</button>
+          <button type="button" class="btn-sm btn-danger" onclick="deleteReviewerFromDir('${r.id}')">حذف</button>
+        </td>
+      </tr>`).join("")}</tbody></table>`;
+  }
+
+  async function addReviewerToDirectory() {
+    const name = getVal("rev-name", "").trim();
+    const spec = getVal("rev-spec", "").trim();
+    if (!name || !spec) return alert("أدخلي اسم المحكم والتخصص الدقيق.");
+    if (!Array.isArray(DB.cms.reviewersDirectory)) DB.cms.reviewersDirectory = [];
+    DB.cms.reviewersDirectory.unshift({
+      id: Date.now(), name, affil: getVal("rev-affil", "").trim(), spec,
+      email: getVal("rev-email", "").trim(), phone: getVal("rev-phone", "").trim()
+    });
+    ["rev-name","rev-affil","rev-spec","rev-email","rev-phone"].forEach(id => setVal(id, ""));
+    await saveDB("cms");
+    renderReviewersDirectory();
+  }
+
+  async function deleteReviewerFromDir(id) {
+    if (!confirm("حذف المحكم من الدليل السري؟")) return;
+    DB.cms.reviewersDirectory = (DB.cms.reviewersDirectory || []).filter(r => String(r.id) !== String(id));
+    await saveDB("cms");
+    renderReviewersDirectory();
+  }
+
+  function prefillCertFromRev(id) {
+    const r = (DB.cms.reviewersDirectory || []).find(x => String(x.id) === String(id));
+    if (!r) return;
+    setVal("cert-name", r.name || "");
+    setVal("cert-affil", r.affil || "");
+    document.getElementById("cert-title")?.focus();
+    showLiveSyncToast("تم تعبئة اسم المحكم في مولد الشهادة أعلى التبويب ✓", "ok");
+  }
+
+  async function promoteJoinToReviewerDir(id) {
+    const r = DB.joinRequests.find(x => String(x.id) === String(id));
+    if (!r) return;
+    if (!Array.isArray(DB.cms.reviewersDirectory)) DB.cms.reviewersDirectory = [];
+    DB.cms.reviewersDirectory.unshift({
+      id: Date.now(),
+      name: `${r.degree ? r.degree + " / " : ""}${r.name}`,
+      affil: `${r.affil || ""}${r.country ? " – " + r.country : ""}`,
+      spec: r.spec || "",
+      email: r.email || "",
+      phone: r.phone || ""
+    });
+    r.status = "مقبول";
+    await saveDB("cms");
+    if (fbDb && r._docId) { try { await fbDb.collection("join_requests").doc(r._docId).update({ status: "مقبول" }); } catch (e) {} }
+    renderReviewersDirectory(); renderAdminJoinRequests();
+    showLiveSyncToast("تمت إضافته لدليل المحكمين السري (تبويب 12) ✓", "ok");
+  }
+
+  function getActiveMsgTemplates() {
+    return Object.assign({}, DEFAULT_MSG_TEMPLATES, DB.cms.msgTemplates || {});
+  }
+
+  function renderMsgTemplatesEditor() {
+    const el = document.getElementById("adm-msg-templates-editor");
+    if (!el) return;
+    const tpls = getActiveMsgTemplates();
+    el.innerHTML = Object.keys(tpls).map(k => `
+      <div style="background:#fff; border:1px solid var(--border); border-radius:6px; padding:10px; margin-bottom:8px;">
+        <strong style="color:var(--primary); display:block; margin-bottom:6px;">${tpls[k].label || k}</strong>
+        <input class="form-control" id="msgt-sub-${k}" value="${escapeHtmlAttr(tpls[k].subject || "")}" style="margin-bottom:6px;"/>
+        <textarea class="form-control" id="msgt-body-${k}" rows="3">${tpls[k].body || ""}</textarea>
+      </div>`).join("");
+  }
+
+  async function saveMsgTemplates() {
+    const tpls = getActiveMsgTemplates();
+    Object.keys(tpls).forEach(k => {
+      tpls[k].subject = getVal("msgt-sub-" + k, tpls[k].subject);
+      tpls[k].body = getVal("msgt-body-" + k, tpls[k].body);
+    });
+    DB.cms.msgTemplates = tpls;
+    await saveDB("cms");
+  }
+
+  function openQuickWhatsApp(phone, tplKey, ctx) {
+    const tpl = getActiveMsgTemplates()[tplKey] || getActiveMsgTemplates().receipt;
+    const txt = String(tpl.body || "")
+      .replace(/\{name\}/g, ctx.name || "").replace(/\{title\}/g, ctx.title || "")
+      .replace(/\{code\}/g, ctx.code || "").replace(/\{status\}/g, ctx.status || "");
+    const cleanPhone = String(phone || "").replace(/[^0-9]/g, "");
+    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(txt)}`, "_blank", "noopener");
+  }
+
+  // Enhance Tab 6 (Submissions) with Acceptance Letter + WhatsApp button
+  const __origRenderAdminSubs2 = renderAdminSubmissions;
+  renderAdminSubmissions = function() {
+    __origRenderAdminSubs2();
+    document.querySelectorAll("#adm-submissions-table tbody tr").forEach(tr => {
+      const codeEl = tr.querySelector("td strong");
+      if (!codeEl) return;
+      const code = codeEl.textContent.trim();
+      const s = DB.submissions.find(x => x.code === code);
+      const lastTd = tr.querySelector("td:last-child");
+      if (!s || !lastTd) return;
+      const extra = document.createElement("span");
+      extra.innerHTML = ` <button type="button" class="btn-sm btn-light" onclick="prefillAcceptanceFromSub('${escapeHtmlAttr(code)}')" title="إصدار خطاب قبول"><i class="fa-solid fa-file-signature"></i> خطاب قبول</button>` +
+        (s.phone ? ` <button type="button" class="btn-sm btn-success" onclick="openQuickWhatsApp('${escapeHtmlAttr(s.phone)}','receipt',{name:${JSON.stringify(s.author||"")},title:${JSON.stringify(s.titleAr||"")},code:${JSON.stringify(s.code||"")},status:${JSON.stringify(s.status||"")}})" title="مراسلة واتساب"><i class="fa-brands fa-whatsapp"></i></button>` : "");
+      lastTd.appendChild(extra);
+    });
+  };
+
+  // Enhance Tab 7 (Join Requests) with "لدليل المحكمين السري" + WhatsApp button
+  const __origRenderAdminJoin = renderAdminJoinRequests;
+  renderAdminJoinRequests = function() {
+    __origRenderAdminJoin();
+    const filterVal = (document.getElementById("adm-join-filter")?.value || "all");
+    const rows = DB.joinRequests.filter(r => filterVal === "all" || r.roleType === filterVal);
+    document.querySelectorAll("#adm-join-table tbody tr").forEach((tr, i) => {
+      const r = rows[i];
+      const actDiv = tr.querySelector("td:last-child div");
+      if (!r || !actDiv) return;
+      actDiv.insertAdjacentHTML("beforeend",
+        `<button type="button" class="btn-sm btn-theme" onclick="promoteJoinToReviewerDir('${r.id}')" title="إضافة لدليل المحكمين السري">لدليل المحكمين</button>` +
+        (r.phone ? `<button type="button" class="btn-sm btn-success" onclick="openQuickWhatsApp('${escapeHtmlAttr(r.phone)}','joinReply',{name:${JSON.stringify(r.name||"")},title:${JSON.stringify(r.spec||"")},code:'',status:${JSON.stringify(r.status||"")}})" title="واتساب"><i class="fa-brands fa-whatsapp"></i></button>` : "")
+      );
+    });
+  };
+
+  // --- 8. CSV Exports (Excel UTF-8 BOM) ---
+  function exportGenericCSV(filename, headers, rows) {
+    const esc = v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
+    const csv = "\uFEFF" + [headers.map(esc).join(","), ...rows.map(r => r.map(esc).join(","))].join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+  }
+  function exportArticlesCSV() {
+    exportGenericCSV("IJCSBI_Articles.csv",
+      ["ID","العنوان","Title EN","المؤلفون","التخصص","التصنيف","الصفحات","DOI","تاريخ الاستلام","تاريخ القبول","تاريخ النشر","المشاهدات","التحميلات","PDF"],
+      (DB.articles || []).map(a => [a.id, a.titleAr, a.titleEn, (a.authors||"").replace(/\n/g," | "), a.field, a.placement, a.pages, a.doi, a.receivedDate, a.acceptedDate, a.pubDate, a.views||0, a.downloads||0, a.pdf])
+    );
+  }
+  function exportJoinRequestsCSV() {
+    exportGenericCSV("IJCSBI_JoinRequests.csv",
+      ["الدور","الاسم","الدرجة","التخصص","الجامعة","الدولة","البريد","الهاتف","التاريخ","الحالة","CV"],
+      (DB.joinRequests || []).map(r => [r.roleLabel||r.roleType, r.name, r.degree, r.spec, r.affil, r.country, r.email, r.phone, r.date, r.status, r.cvUrl])
+    );
+  }
+  function exportReviewersCSV() {
+    exportGenericCSV("IJCSBI_Reviewers_Directory.csv",
+      ["الاسم","التخصص","الجهة","البريد","الهاتف"],
+      (DB.cms.reviewersDirectory || []).map(r => [r.name, r.spec, r.affil, r.email, r.phone])
+    );
+  }
+
+  // --- 9. Hook into loadAdminFields, saveGeneralSettings, savePagesContent, saveFullCmsTab, applyFullCmsRuntime, renderAll & Deep Link ---
+  const __origLoadAdminFieldsEnh = loadAdminFields;
+  loadAdminFields = function() {
+    __origLoadAdminFieldsEnh();
+    const c = DB.cms || {};
+    setVal("adm-doi-prefix", c.doiPrefix || "");
+    setVal("adm-show-metrics", c.showArticleMetrics || "no");
+    setVal("cms-popup-active", c.popupActive || "no");
+    setVal("cms-popup-url", c.popupUrl || "");
+    setVal("cms-popup-title-ar", c.popupTitleAr || "");
+    setVal("cms-popup-title-en", c.popupTitleEn || "");
+    setVal("cms-popup-body-ar", c.popupBodyAr || "");
+    setVal("cms-popup-body-en", c.popupBodyEn || "");
+    setVal("cms-popup-btn-ar", c.popupBtnAr || "");
+    setVal("cms-popup-btn-en", c.popupBtnEn || "");
+    const todayIso = new Date().toISOString().slice(0, 10);
+    if (!getVal("acc-date", "")) setVal("acc-date", todayIso);
+    if (!getVal("cert-date", "")) setVal("cert-date", todayIso);
+    renderAdminGuidelineBlocksEditor();
+    renderIndexingBadgesAdmin();
+    renderStandalonePagesAdmin();
+    renderReviewersDirectory();
+    renderMsgTemplatesEditor();
+  };
+
+  const __origSaveExtGenEnh = saveExtendedGeneralSettings;
+  saveExtendedGeneralSettings = function() {
+    __origSaveExtGenEnh();
+    DB.cms.doiPrefix = getVal("adm-doi-prefix", "").trim();
+    DB.cms.showArticleMetrics = getVal("adm-show-metrics", "no");
+  };
+
+  const __origSaveExtPagesEnh = saveExtendedPagesContent;
+  saveExtendedPagesContent = function() {
+    __origSaveExtPagesEnh();
+    const blocks = getActiveGuidelineBlocks();
+    let anyEdited = Array.isArray(DB.cms.guidelineBlocks) && DB.cms.guidelineBlocks.length > 0;
+    const updated = blocks.map((b, i) => {
+      const tAr = getVal(`gb-tar-${i}`, b.titleAr);
+      const tEn = getVal(`gb-ten-${i}`, b.titleEn);
+      const iAr = getVal(`gb-iar-${i}`, b.itemsAr);
+      const iEn = getVal(`gb-ien-${i}`, b.itemsEn);
+      if (tAr !== b.titleAr || tEn !== b.titleEn || iAr !== b.itemsAr || iEn !== b.itemsEn) anyEdited = true;
+      return { id: b.id, titleAr: tAr, titleEn: tEn, itemsAr: iAr, itemsEn: iEn };
+    });
+    if (anyEdited) DB.cms.guidelineBlocks = updated;
+  };
+
+  const __origSaveFullCmsTabEnh = saveFullCmsTab;
+  saveFullCmsTab = async function() {
+    DB.cms.popupActive = getVal("cms-popup-active", "no");
+    DB.cms.popupUrl = getVal("cms-popup-url", "").trim();
+    DB.cms.popupTitleAr = getVal("cms-popup-title-ar", "").trim();
+    DB.cms.popupTitleEn = getVal("cms-popup-title-en", "").trim();
+    DB.cms.popupBodyAr = getVal("cms-popup-body-ar", "");
+    DB.cms.popupBodyEn = getVal("cms-popup-body-en", "");
+    DB.cms.popupBtnAr = getVal("cms-popup-btn-ar", "").trim();
+    DB.cms.popupBtnEn = getVal("cms-popup-btn-en", "").trim();
+    return __origSaveFullCmsTabEnh();
+  };
+
+  const __origApplyFullCmsRuntimeEnh = applyFullCmsRuntime;
+  applyFullCmsRuntime = function() {
+    __origApplyFullCmsRuntimeEnh();
+    // Add standalone custom pages to Navbar
+    const navList = document.getElementById("main-nav-list");
+    if (navList) {
+      navList.querySelectorAll(".custom-page-nav-dyn").forEach(el => el.remove());
+      const pages = Array.isArray(DB.cms.customPages) ? DB.cms.customPages : [];
+      pages.forEach(p => {
+        const lbl = currentLang === "en" ? (p.titleEn || p.titleAr) : (p.titleAr || p.titleEn);
+        const li = document.createElement("li");
+        li.className = "nav-item custom-page-nav-dyn";
+        li.innerHTML = `<a class="nav-link" href="#${p.slug}" onclick="openStandaloneCustomPage('${p.slug}'); return false;">${lbl}</a>`;
+        navList.appendChild(li);
+      });
+    }
+    // Render Indexing Logos in #disp-left-indexing
+    const idxBox = document.getElementById("disp-left-indexing");
+    const badges = Array.isArray(DB.cms.indexingBadges) ? DB.cms.indexingBadges : [];
+    if (idxBox && badges.length) {
+      idxBox.querySelectorAll(".indexing-logos-grid").forEach(el => el.remove());
+      const isAr = currentLang === "ar";
+      idxBox.insertAdjacentHTML("beforeend", `<div class="indexing-logos-grid">${badges.map(b => `
+        <a class="idx-logo-card" href="${escapeHtmlAttr(b.linkUrl || "#")}" target="_blank" rel="noopener noreferrer">
+          ${b.imgUrl ? `<img src="${escapeHtmlAttr(b.imgUrl)}" alt="${escapeHtmlAttr(isAr ? b.nameAr : b.nameEn)}"/>` : `<i class="fa-solid fa-certificate" style="color:var(--secondary);font-size:1.2rem;"></i>`}
+          <span>${isAr ? b.nameAr : (b.nameEn || b.nameAr)}</span>
+        </a>`).join("")}</div>`);
+    }
+  };
+
+  // Support ?article=<id> query parameter deep link + Startup Popup after Firebase loads
+  const __origLoadSiteDataFromFirebase = loadSiteDataFromFirebase;
+  loadSiteDataFromFirebase = async function() {
+    await __origLoadSiteDataFromFirebase();
+    const params = new URLSearchParams(window.location.search);
+    const artParam = params.get("article");
+    if (artParam) openArticleModal(artParam);
+    setTimeout(maybeShowStartupPopup, 1000);
+  };
 
   initApp();
 </script>
