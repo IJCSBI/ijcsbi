@@ -2072,8 +2072,8 @@
 <h4 id="art-form-heading" style="color:var(--primary); margin-bottom:10px; font-size:0.96rem;">إضافة / نشر بحث علمي في الأرشيف</h4>
 <input id="art-edit-id" type="hidden"/>
 <div class="form-grid">
-<input aria-label="عنوان البحث بالعربية *" class="form-control" id="art-title-ar" placeholder="عنوان البحث بالعربية *"/>
-<input aria-label="Article Title in English *" class="form-control" dir="ltr" id="art-title-en" placeholder="Article Title in English (اختياري)"/>
+<input aria-label="عنوان البحث بالعربية" class="form-control" id="art-title-ar" placeholder="عنوان البحث بالعربية (أو الإنجليزية بالخانة المجاورة)"/>
+<input aria-label="Article Title in English" class="form-control" dir="ltr" id="art-title-en" placeholder="Article Title in English"/>
 <input id="art-authors" type="hidden"/>
 <div><select aria-label="art-field" class="form-control" id="art-field" onchange="toggleOtherField('art-field','art-field-other-wrap','art-field-other')"><option>المحاسبة والمراجعة</option><option>إدارة الأعمال</option><option>الاقتصاد والمالية العامة</option><option>الإحصاء وعلم البيانات</option><option>نظم المعلومات وذكاء الأعمال</option><option>الدراسات القانونية للإدارة والمال</option><option value="أخرى">أخرى</option></select><div class="other-field-wrap" id="art-field-other-wrap"><input class="form-control" id="art-field-other" placeholder="اكتب التخصص المخصص للبحث..." type="text"/></div></div>
 <select aria-label="art-placement" class="form-control" id="art-placement"><option value="current">العدد الحالي</option><option value="past">الأعداد السابقة</option><option value="online-first">تحت النشر</option><option value="draft">مسودة / مخفي (Draft)</option></select>
@@ -4069,7 +4069,7 @@ function renderAll() {
 
     document.getElementById("article-modal-body").innerHTML = `
       <span class="article-badge">${a.field}</span>
-      <h3 style="color:var(--primary); font-size:1.22rem; margin:6px 0 8px;">${isAr ? a.titleAr : (a.titleEn || a.titleAr)}</h3>
+      <h3 style="color:var(--primary); font-size:1.22rem; margin:6px 0 8px;">${isAr ? (a.titleAr || a.titleEn) : (a.titleEn || a.titleAr)}</h3>
       ${a.titleEn && a.titleAr ? `<p style="color:var(--muted); font-size:0.92rem; margin-bottom:10px;" dir="${isAr ? "ltr" : "rtl"}">${isAr ? a.titleEn : a.titleAr}</p>` : ""}
       <div class="article-meta" style="background:#f8fafc; padding:10px 12px; border-radius:7px; border:1px solid var(--border);">
         <div style="width:100%;"><strong><i class="fa-solid fa-users"></i> ${isAr ? "المؤلفون:" : "Authors:"}</strong><div style="margin-top:4px;">${formatArticleAuthorsHtml(a)}</div></div>
@@ -6628,7 +6628,8 @@ c.showAuthBar = getVal("adm-show-auth-bar", "yes");
     const author = getVal("msub-author", "").trim();
     const email = getVal("msub-email", "").trim();
     const titleAr = getVal("msub-title-ar", "").trim();
-    if (!author || !email || !titleAr) return alert("يرجى إدخال اسم الباحث والبريد الإلكتروني وعنوان البحث.");
+    const titleEnM = getVal("msub-title-en", "").trim();
+    if (!author || !email || (!titleAr && !titleEnM)) return alert("يرجى إدخال اسم الباحث والبريد الإلكتروني وعنوان البحث (عربي أو إنجليزي).");
     const code = ((DB.cms && DB.cms.trackingPrefix) || DEFAULT_CMS.trackingPrefix || "IJCSBI-2027-") + Math.floor(1000 + Math.random() * 9000);
     const sub = {
       code,
@@ -6639,8 +6640,8 @@ c.showAuthBar = getVal("adm-show-auth-bar", "yes");
       phone: getVal("msub-phone", "").trim(),
       coauthors: "",
       titleAr,
-      titleEn: getVal("msub-title-en", "").trim(),
-      title: titleAr,
+      titleEn: titleEnM,
+      title: titleAr || titleEnM,
       field: getVal("msub-field", getActiveFields()[0]),
       category: getVal("msub-field", getActiveFields()[0]),
       type: "ورقة بحثية أصلية",
@@ -7631,7 +7632,7 @@ c.showAuthBar = getVal("adm-show-auth-bar", "yes");
     return `
       <div class="article-item" id="article-${a.id}">
         <span class="article-badge">${a.field}</span>
-        <div class="article-title" onclick="openArticleModal('${a.id}')">${isAr ? a.titleAr : (a.titleEn || a.titleAr)}</div>
+        <div class="article-title" onclick="openArticleModal('${a.id}')">${isAr ? (a.titleAr || a.titleEn) : (a.titleEn || a.titleAr)}</div>
         <div class="article-meta">
           <div style="width:100%;">${formatArticleAuthorsHtml(a)}</div>
           ${a.pages ? `<span><i class="fa-solid fa-file"></i> ${isAr ? "ص" : "pp."} ${a.pages}</span>` : ""}
@@ -7719,12 +7720,13 @@ c.showAuthBar = getVal("adm-show-auth-bar", "yes");
   addPublishedArticle = async function() {
     const editId = document.getElementById("art-edit-id").value;
     const titleAr = document.getElementById("art-title-ar").value.trim();
+    const titleEn = document.getElementById("art-title-en").value.trim();
     const __authData = collectArticleAuthors();
     const authors = __authData.formatted;
     const authorsList = __authData.list;
     const placement = document.getElementById("art-placement").value;
     const pdf = document.getElementById("art-pdf").value.trim();
-    if (!titleAr || !authors) return alert("يرجى تعبئة عنوان البحث بالعربية وأسماء المؤلفين على الأقل.");
+    if ((!titleAr && !titleEn) || !authors) return alert("يرجى تعبئة عنوان البحث (بالعربية أو الإنجليزية) وأسماء المؤلفين على الأقل.");
     if (placement !== "online-first" && placement !== "draft" && !pdf) {
       return alert("يرجى إرفاق ملف أو رابط الـ PDF للأبحاث المنشورة في الأعداد (أو اختيار «تحت النشر» أو «مسودة» لحفظه بدون PDF مؤقتاً).");
     }
@@ -7854,7 +7856,7 @@ c.showAuthBar = getVal("adm-show-auth-bar", "yes");
         <table><thead><tr><th>العنوان</th><th>المؤلفون</th><th>التخصص / الحالة / الإحصائيات</th><th>الترتيب والإجراءات</th></tr></thead><tbody>
         ${DB.articles.map((a, idx) => `
           <tr>
-            <td>${a.placement === "draft" ? '<span class="badge-draft">مسودة</span> ' : ""}${a.titleAr}${a.pubDate ? `<br><small style="color:var(--muted);">نشر: ${a.pubDate}</small>` : ""}</td>
+            <td>${a.placement === "draft" ? '<span class="badge-draft">مسودة</span> ' : ""}${a.titleAr || a.titleEn}${a.pubDate ? `<br><small style="color:var(--muted);">نشر: ${a.pubDate}</small>` : ""}</td>
             <td style="white-space:pre-line;">${a.authors || ""}</td>
             <td>${a.field} (${a.placement})<br><small style="color:var(--muted);"><i class="fa-regular fa-eye"></i> ${a.views || 0} | <i class="fa-solid fa-download"></i> ${a.downloads || 0}</small></td>
             <td style="white-space:nowrap;">
@@ -8173,7 +8175,7 @@ c.showAuthBar = getVal("adm-show-auth-bar", "yes");
     const a = DB.articles.find(x => String(x.id) === String(id));
     if (!a) return;
     setVal("acc-author", (a.authors || "").replace(/\n+/g, "، "));
-    setVal("acc-title", a.titleAr || "");
+    setVal("acc-title", a.titleAr || a.titleEn || "");
     setVal("acc-field", a.field || "");
     setVal("acc-code", a.doi || ("IJCSBI-" + a.id));
     const btn = document.querySelector('.admin-tab-btn[onclick*="tab-academic"]');
@@ -8186,7 +8188,7 @@ c.showAuthBar = getVal("adm-show-auth-bar", "yes");
     if (!s) return;
     setVal("acc-author", s.author || "");
     setVal("acc-affil", s.affiliation || "");
-    setVal("acc-title", s.titleAr || "");
+    setVal("acc-title", s.titleAr || s.titleEn || "");
     setVal("acc-field", s.field || "");
     setVal("acc-code", s.code || "");
     const btn = document.querySelector('.admin-tab-btn[onclick*="tab-academic"]');
